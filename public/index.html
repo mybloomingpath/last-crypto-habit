@@ -62,6 +62,9 @@ h1{font-size:30px;line-height:1.1;margin:0 0 4px;background:linear-gradient(90de
 .sup .btns>*{flex:1;min-width:90px;padding:10px 8px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--b),var(--a));color:var(--ink);font:inherit;font-size:12px;font-weight:800;text-transform:uppercase;text-decoration:none;cursor:pointer}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tools button{background:none;border:1px dashed var(--bd);color:var(--mu);border-radius:8px;padding:6px 10px;font:inherit;font-size:11px;cursor:pointer}
+textarea{width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:13px;resize:none}
+.why{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;background:var(--dead);border-left:3px solid var(--b);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
+.why button{background:none;border:0;color:var(--mu);font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
 .fly{position:fixed;bottom:80px;font-size:30px;pointer-events:none;animation:f 1.5s ease-out forwards;z-index:9}
 @keyframes f{to{transform:translateY(-65vh) rotate(25deg);opacity:0}}
 </style>
@@ -88,7 +91,8 @@ const API="/api";
 let uid="";try{uid=localStorage.getItem("lch.uid")||"";if(!uid){uid=crypto.randomUUID();localStorage.setItem("lch.uid",uid)}}catch(e){}
 if(!uid)uid="s"+Math.random().toString(36).slice(2)+Date.now().toString(36);
 const $=id=>document.getElementById(id);
-let ST=null,mode="v",draft={v:null,g:null},err="";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ST=null,mode="v",draft={v:null,g:null,why:""},err="",rep=new Set();
 async function load(){try{const r=await fetch(API+"/state?uid="+encodeURIComponent(uid));if(!r.ok)throw new Error();ST=await r.json();err=""}catch(e){err="Can’t reach the server. Try again in a moment."}render()}
 const chip=(i,cls)=>`<button class="chip ${cls}" data-i="${i}"><span class="e">${H[i][0]}</span>${H[i][1]}</button>`;
 function fly(em){for(let k=0;k<9;k++){const s=document.createElement("span");s.className="fly";s.textContent=em;s.style.left=(6+Math.random()*84)+"%";s.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2100)}}
@@ -105,31 +109,34 @@ function render(){
   $("cta").hidden=true}
  else{
   const mine=pk[day];
-  if(res.length){const L=res[res.length-1],pg=pk[L.day],ok=pg&&pg.g===L.out,tot=+L.total||1;
+  if(res.length){const L=res[res.length-1],pg=pk[L.day],ok=pg&&pg.g===L.out,tot=+L.total||1;const wh=(ST.reasons||[]).length?"<h2 style=\"margin:14px 0 6px\">💬 Why degens burned it</h2>"+ST.reasons.map(x=>`<div class="why"><span>“${esc(x.text)}”</span><button data-r="${+x.id}">${rep.has(+x.id)?"reported ✓":"report"}</button></div>`).join(""):"";
    h+=`<div class="card"><h2>Daily Rug · Day ${L.day}</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>REKT. ${H[L.out][2]}</i></div>`+
     (pg?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
     L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${Math.min(100,+t.n/tot*100*3.5)}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
-    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p></div>`}
+    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p>`+wh+`</div>`}
   if(mine){
    h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>Burn</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>Crowd call</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p></div>`;
    $("cta").hidden=true}
   else{
    h+=`<div class="card"><h2>Day ${day}: who gets rekt?</h2><div class="seg"><button data-m="v" class="${mode==="v"?"on":""}">🔥 My burn${draft.v!=null?" ✓":""}</button><button data-m="g" class="${mode==="g"?"on":""}">🔮 Call the crowd${draft.g!=null?" ✓":""}</button></div>
    <p class="sub">${mode==="v"?"Which habit would YOU burn?":"Which habit will the majority kill? Spoiler: nobody knows."}</p>
-   <div class="grid">${alive.map(i=>chip(i,(draft.v===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div></div>`;
+   <div class="grid">${alive.map(i=>chip(i,(draft.v===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div><p class="sub" style="margin:12px 0 4px">💬 Why would you burn it? (optional, max 140 chars, no links)</p><textarea id="why" maxlength="140" rows="2" placeholder="e.g. my seed phrase is in Notes and I’m fine">${esc(draft.why||"")}</textarea></div>`;
    $("cta").hidden=false;$("lock").disabled=draft.v==null||draft.g==null}
  }
  h+=`<div class="card"><h2>🧱 Wall of Rekt (${res.length})</h2><div class="yard">${res.length?res.slice().reverse().map(r=>`<div><b>${H[r.out][0]} ${H[r.out][1]}</b> · day ${+r.day}<br>${H[r.out][2]}</div>`).join(""):"<div>Empty for now. Everyone is still alive and degenerating.</div>"}</div></div>`;
  $("app").innerHTML=h;
 }
+$("app").addEventListener("input",e=>{if(e.target.id==="why")draft.why=e.target.value});
 $("app").addEventListener("click",e=>{
+ const rb=e.target.closest("[data-r]");if(rb){reportReason(+rb.dataset.r);return}
  const m=e.target.closest("[data-m]");if(m){mode=m.dataset.m;render();return}
  const c=e.target.closest(".chip");if(c){draft[mode]=+c.dataset.i;if(mode==="v"&&draft.g==null)mode="g";render()}});
+async function reportReason(id){if(rep.has(id))return;try{const r=await fetch(API+"/report",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,id})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Report failed")}rep.add(id);err=""}catch(e){err=e.message}render()}
 $("lock").onclick=async()=>{$("lock").disabled=true;
- try{const r=await fetch(API+"/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,v:draft.v,g:draft.g})});
+ try{const r=await fetch(API+"/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,v:draft.v,g:draft.g,why:draft.why})});
   if(!r.ok&&r.status!==409){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Vote failed")}
-  draft={v:null,g:null};mode="v";await load();fly("🚀")}
- catch(e){err=e.message||"Vote failed";render()}};
+  draft={v:null,g:null,why:""};mode="v";await load();fly("🚀")}
+ catch(e){err=e.message||"Vote failed";render();window.scrollTo({top:0,behavior:"smooth"})}};
 $("copyCa").onclick=async()=>{const b=$("copyCa"),i=$("ca");try{await navigator.clipboard.writeText(i.value);b.textContent="Copied ✓";fly("🍼")}catch(e){i.focus();i.select();b.textContent="Select & copy"}setTimeout(()=>b.textContent="Copy CA",1800)};
 function tick(){const n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1),s=Math.floor((t-n.getTime())/1000),p=x=>String(x).padStart(2,"0");
  $("sTimer").textContent=p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60);if(s===0)setTimeout(load,3000)}
