@@ -3,6 +3,47 @@ const dayNow = () => Math.max(1, Math.floor((Date.now() - START) / 864e5) + 1);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const tie = (d, i) => ((d * 2654435761 + i * 40503) % 1000) / 1000 * 0.9;
 
+// ---------- moderation for "why I voted" reasons ----------
+const BLOCK_EXTRA = []; // add your own banned words here, e.g. ["badword1","badword2"]
+const LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s" };
+const AI_BLOCK = new Set(["S1", "S3", "S4", "S5", "S9", "S10", "S11", "S12"]); // violence, sex crimes, child safety, defamation, weapons, hate, self-harm, sexual
+function cleanReason(t) {
+  return String(t || "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\ufeff]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+}
+function badContact(t) {
+  const s = t.toLowerCase();
+  return /(https?:|www\.|t\.me|discord\.gg|bit\.ly)/.test(s)
+    || /[a-z0-9-]+\s*(\.|\(dot\)|\bdot\b)\s*(com|io|xyz|net|org|app|me|gg|sh|fun|finance|site|link|co|ru|ua|info|ly|eth|sol|cc|tk|top|club|online)\b/.test(s)
+    || /@[a-z0-9_]{3,}/.test(s) || /[^\s@]+@[^\s@]+\.[^\s@]+/.test(s)
+    || /\b0x[a-f0-9]{8,}/.test(s) || /[a-z0-9]{30,}/i.test(t)
+    || /\+?\d[\d\s().-]{8,}\d/.test(s)
+    || /\b(dm me|pm me|whatsapp|telegram|join my|giveaway|double your|send me|guaranteed|claim your)\b/.test(s);
+}
+function badWords(t) {
+  const s = t.toLowerCase().replace(/[01345 7@$]/g, c => LEET[c] || c);
+  const flat = s.replace(/[^a-z]/g, "");
+  if (/(killyourself|killurself|hangyourself|hopeyoudie|goanddie|kysnow|killyou\b|rapeyou|bombyou|shootyou|killthem|killall)/.test(flat)) return true;
+  if (/\b(kys|gtfo and die)\b/.test(s)) return true;
+  return BLOCK_EXTRA.some(w => flat.includes(w.toLowerCase()));
+}
+async function aiUnsafe(env, text) {
+  if (!env.AI) return false;
+  try {
+    const r = await env.AI.run("@cf/meta/llama-guard-3-8b", { messages: [{ role: "user", content: text }], max_tokens: 24 });
+    const x = r && r.response;
+    if (typeof x === "string") {
+      if (!/^\s*unsafe/i.test(x)) return false;
+      const cats = x.match(/S\d+/g);
+      return !cats || cats.some(c => AI_BLOCK.has(c));
+    }
+    if (x && typeof x === "object") {
+      if (x.safe !== false) return false;
+      return !x.categories || !x.categories.length || x.categories.some(c => AI_BLOCK.has(c));
+    }
+  } catch (e) { /* AI unavailable or free quota used: fail open, local filter + reports still protect */ }
+  return false;
+}
+
 async function results(db) {
   const r = await db.prepare("SELECT day,gone,top,total FROM results ORDER BY day").all();
   return r.results.map(x => ({ day: x.day, out: x.gone, top: JSON.parse(x.top), total: x.total }));
@@ -33,13 +74,23 @@ async function state(request, db) {
   const picks = {};
   if (uid) for (const p of (await db.prepare("SELECT day,v,g FROM votes WHERE uid=?").bind(uid).all()).results) picks[p.day] = { v: p.v, g: p.g };
   const vt = await db.prepare("SELECT COUNT(*) AS n FROM votes WHERE day=?").bind(today).first();
-  return json({ day: today, results: await results(db), picks, votesToday: vt.n });
+  const rs = await results(db);
+  const L = rs[rs.length - 1];
+  let reasons = [];
+  if (L) reasons = (await db.prepare("SELECT id,text FROM reasons WHERE day=? AND v=? AND hidden=0 ORDER BY RANDOM() LIMIT 6").bind(L.day, L.out).all()).results;
+  return json({ day: today, results: rs, picks, votesToday: vt.n, reasons });
 }
 
-async function vote(request, db) {
+async function vote(request, db, env) {
   let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request" }, 400); }
   const uid = String(b.uid || ""), v = b.v, g = b.g;
   if (uid.length < 8 || uid.length > 64 || !Number.isInteger(v) || !Number.isInteger(g) || v < 0 || g < 0 || v >= N || g >= N) return json({ error: "Bad vote" }, 400);
+  const why = cleanReason(b.why);
+  if (why) {
+    if (why.length < 3) return json({ error: "Reason is too short. Write at least 3 characters or leave it blank." }, 400);
+    if (badContact(why)) return json({ error: "No links, @handles, contacts or wallet addresses in reasons. Edit it or leave it blank." }, 400);
+    if (badWords(why) || await aiUnsafe(env, why)) return json({ error: "That reason breaks the rules (insults, hate or threats). Edit it or leave it blank." }, 400);
+  }
   const today = dayNow();
   await resolve(db, today);
   const dead = new Set((await results(db)).map(r => r.out));
@@ -53,6 +104,21 @@ async function vote(request, db) {
   if (c.n >= 3) return json({ error: "Too many votes from this network today" }, 429);
   const r = await db.prepare("INSERT OR IGNORE INTO votes(day,uid,v,g,ip) VALUES(?,?,?,?,?)").bind(today, uid, v, g, h).run();
   if (!r.meta.changes) return json({ error: "You already voted today" }, 409);
+  if (why) await db.prepare("INSERT OR IGNORE INTO reasons(day,uid,v,text,created) VALUES(?,?,?,?,?)").bind(today, uid, v, why, Date.now()).run();
+  return json({ ok: true });
+}
+
+// Anyone who voted that day can report a reason; 3 reports hide it automatically.
+async function report(request, db) {
+  let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request" }, 400); }
+  const uid = String(b.uid || ""), id = b.id;
+  if (uid.length < 8 || uid.length > 64 || !Number.isInteger(id)) return json({ error: "Bad request" }, 400);
+  const r = await db.prepare("SELECT day FROM reasons WHERE id=?").bind(id).first();
+  if (!r) return json({ error: "Not found" }, 404);
+  const me = await db.prepare("SELECT 1 AS x FROM votes WHERE day=? AND uid=?").bind(r.day, uid).first();
+  if (!me) return json({ error: "Only players who voted that day can report" }, 403);
+  const ins = await db.prepare("INSERT OR IGNORE INTO reports(rid,uid) VALUES(?,?)").bind(id, uid).run();
+  if (ins.meta.changes) await db.prepare("UPDATE reasons SET reports=reports+1, hidden=CASE WHEN reports+1>=3 THEN 1 ELSE hidden END WHERE id=?").bind(id).run();
   return json({ ok: true });
 }
 
@@ -63,10 +129,12 @@ export default {
       if (!env.DB) return json({ error: "Database binding DB is missing" }, 500);
       try {
         if (p === "/api/state" && request.method === "GET") return await state(request, env.DB);
-        if (p === "/api/vote" && request.method === "POST") return await vote(request, env.DB);
+        if (p === "/api/vote" && request.method === "POST") return await vote(request, env.DB, env);
+        if (p === "/api/report" && request.method === "POST") return await report(request, env.DB);
       } catch (e) { return json({ error: "Server error" }, 500); }
       return json({ error: "Not found" }, 404);
     }
     return env.ASSETS.fetch(request);
   }
 };
+
