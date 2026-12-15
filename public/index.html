@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Crypto Habit</title>
+<meta name="claude:search" content="A daily crypto community game: everyone secretly votes to kill one degen trading habit (FOMO buys, 100x leverage, 3 AM memecoins…) until only one survives. Guess the verdict, build a streak, climb from Exit Liquidity to Satoshi. Neon battle royale for crypto habits, with memes and tombstones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3efff;--card:#fff;--tx:#1b1235;--mu:#6b6190;--bd:#d9ceff;--a:#6d28d9;--b:#0891b2;--c:#db2777;--ink:#fff;--ok:#059669;--bad:#dc2626;--dead:#ebe5ff;--grid:#6d28d91a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#07050f;--card:#120c24;--tx:#f1ebff;--mu:#9a8fc7;--bd:#2f2058;--a:#b388ff;--b:#00f5d4;--c:#ff3d9a;--ink:#07050f;--ok:#00f5a0;--bad:#ff5c7a;--dead:#1b1233;--grid:#b388ff14}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#07050f;--card:#120c24;--tx:#f1ebff;--mu:#9a8fc7;--bd:#2f2058;--a:#b388ff;--b:#00f5d4;--c:#ff3d9a;--ink:#07050f;--ok:#00f5a0;--bad:#ff5c7a;--dead:#1b1233;--grid:#b388ff14}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:16px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;animation:g 6s linear infinite}
+@keyframes g{to{background-position:0 32px,32px 0}}
+.tk{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,var(--a),var(--c));color:var(--ink);font-size:12px;font-weight:700;padding:5px 0}
+.tk div{display:inline-block;padding-left:100%;animation:m 34s linear infinite}
+@keyframes m{to{transform:translateX(-100%)}}
+main{max-width:660px;margin:0 auto;padding:18px 14px 110px}
+h1{font-size:30px;line-height:1.1;margin:0 0 4px;background:linear-gradient(90deg,var(--b),var(--a),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;letter-spacing:-.5px}
+.sub{color:var(--mu);margin:0 0 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 6px;text-align:center;box-shadow:0 0 14px -6px var(--a)}
+.stat b{display:block;font-size:19px;color:var(--b)}.stat span{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 0 22px -10px var(--a)}
+.card h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.6px}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;padding:10px 6px;border-radius:10px;border:1px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:linear-gradient(90deg,var(--a),var(--c));color:var(--ink);border-color:transparent;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1.5px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:11px;line-height:1.25;text-align:center;cursor:pointer;transition:transform .12s}
+.chip:active{transform:scale(.94)}
+.chip .e{font-size:28px}
+.chip.v{border-color:var(--bad);box-shadow:0 0 14px -2px var(--bad)}
+.chip.g{border-color:var(--b);box-shadow:0 0 14px -2px var(--b)}
+.chip.v.g{border-color:var(--c);box-shadow:0 0 18px 0 var(--c)}
+.pick{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
+.pick span:first-child{color:var(--mu)}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--bd)}
+.cta button{display:block;margin:0 auto;width:100%;max-width:632px;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--b),var(--a),var(--c));color:var(--ink);font:inherit;font-weight:900;font-size:15px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 22px -4px var(--a)}
+.cta button:disabled{opacity:.4;box-shadow:none;cursor:default}
+.row{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:13px}
+.bar{flex:1;height:9px;border-radius:5px;background:var(--dead);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--a))}
+.row small{width:46px;text-align:right;color:var(--mu)}
+.res{padding:9px 10px;border-radius:10px;margin:10px 0;font-size:13px;border:1px solid}
+.res.ok{border-color:var(--ok);color:var(--ok)}.res.no{border-color:var(--bad);color:var(--bad)}
+.tomb{text-align:center;border:2px solid var(--mu);border-radius:60px 60px 10px 10px;padding:18px 14px 12px;margin-bottom:6px;background:var(--dead)}
+.tomb .sk{font-size:44px;display:block;animation:w 2.4s ease-in-out infinite}
+@keyframes w{50%{transform:rotate(-8deg) scale(1.08)}}
+.tomb b{display:block;font-size:15px}.tomb i{display:block;font-size:12px;color:var(--mu);margin-top:4px}
+.yard{display:flex;flex-direction:column;gap:6px}
+.yard div{background:var(--dead);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--mu);border-left:3px solid var(--c)}
+.yard b{color:var(--tx)}
+.win{text-align:center;padding:24px 10px}.win .e{font-size:64px;display:block;animation:w 2s infinite}
+.rank{display:inline-block;background:linear-gradient(90deg,var(--b),var(--a));color:var(--ink);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:800}
+.sup{border:1.5px solid var(--c);box-shadow:0 0 26px -8px var(--c);text-align:center}
+.sup .bb{font-size:40px;display:block;animation:w 2.6s ease-in-out infinite}
+.sup input{width:100%;margin:8px 0;padding:9px;border-radius:10px;border:1px dashed var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:11px;text-align:center}
+.sup .btns{display:flex;gap:8px;flex-wrap:wrap}
+.sup .btns>*{flex:1;min-width:90px;padding:10px 8px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--b),var(--a));color:var(--ink);font:inherit;font-size:12px;font-weight:800;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:none;border:1px dashed var(--bd);color:var(--mu);border-radius:8px;padding:6px 10px;font:inherit;font-size:11px;cursor:pointer}
+.fly{position:fixed;bottom:80px;font-size:30px;pointer-events:none;animation:f 1.5s ease-out forwards;z-index:9}
+@keyframes f{to{transform:translateY(-65vh) rotate(25deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="tk"><div>🔥 COPE INDEX: 87 ▲ &nbsp;•&nbsp; ⛽ GAS: 0.0001 gwei (lie) &nbsp;•&nbsp; 💀 LIQUIDATIONS TODAY: yes &nbsp;•&nbsp; 🧑‍💼 “my uncle has insider info” &nbsp;•&nbsp; 📢 NOT FINANCIAL ADVICE &nbsp;•&nbsp; 🐋 whales sleep, you don’t &nbsp;•&nbsp; WAGMI* (*no) &nbsp;•&nbsp; 🍼 $BABYSTONKS: baby steps, big stonks</div></div>
+<main>
+<h1>LAST CRYPTO<br>HABIT 🪙</h1>
+<p class="sub">Every day the community kills one degen habit. One survives. DYOR.</p>
+<div class="stats">
+<div class="stat"><b id="sDay">–</b><span>day</span></div>
+<div class="stat"><b id="sLeft">–</b><span>survivors</span></div>
+<div class="stat"><b id="sTimer">--:--:--</b><span>until rug</span></div>
+</div>
+<div id="app"></div>
+<div class="card sup"><span class="bb">🍼</span><h2>Support the project: $BabyStonks</h2><p class="sub" style="margin:0">This game is fueled by $BabyStonks on Solana. Hold it, meme it, or just tell a friend. Every bit helps us ship more habits to bury.</p><input id="ca" readonly value="3Szx3PL2eugBcgpfVu6WyPuTJGkn8D82q2Ke5y1fLoat" aria-label="Contract address"><div class="btns"><button id="copyCa">Copy CA</button><a href="https://babystonks.org" target="_blank" rel="noopener">Website</a><a href="https://x.com/BabyStonksCoin" target="_blank" rel="noopener">X / Twitter</a></div><p class="sub" style="margin:10px 0 0;font-size:11px">Not financial advice. Memecoins are extremely volatile, you can lose everything. DYOR.</p></div>
+</main>
+<div class="cta" id="cta" hidden><button id="lock" disabled>Sign the tx (nfa)</button></div>
+<script>
+const H=[["📈","Buying the top","Bought the top. Sold the bottom. Classic."],["🔄","Refreshing price every 5 min","Died hitting F5."],["💎","Holding to zero","Held even when there was nothing left to hold."],["🐸","3 AM memecoins","Rug pulls don’t check the time."],["🔑","Seed phrase in Notes","Hackers say thanks for the contribution."],["🚀","“Few more days to the Moon”","The Moon was closed for maintenance."],["📏","Drawing lines on charts","The lines were beautiful. The gains weren’t."],["🐦","Trusting crypto influencers","They already sold."],["⚡","100x leverage","Lived fast. Liquidated faster."],["🛑","No stop-loss","Stop-loss was on the roadmap."],["🎰","Airdrop farming","Spent $500 in gas for $12."],["🧻","Paper hands","Sold an hour before +300%."],["🤝","Trusting “the admin” on Telegram","Real admins never DM first. That wasn’t one."],["🌙","Trading at night","Sleep is for the liquidated."],["🔥","FOMO buying","Entered on a green candle. Exited on a red one."],["😱","Panic-selling the bottom","Sold the bottom. Less crowded there."],["🖼️","Buying ape JPEGs","The ape isn’t looking at you anymore."],["🏦","Leaving coins on exchange","Not your keys. Not your funeral."],["📄","Reading the whitepaper","Nobody finished it. Ever."],["💬","Living in Discord","Waiting for “soon” since 2021."],["🤑","“If I’d bought in 2015…”","Already a millionaire in a parallel universe."],["🤖","Trusting AI price predictions","The bot held to zero too."],["🧾","Not paying taxes","The tax office sends its regards."],["🎲","One last memecoin","“Last one” was said fifty times."],["🪙","Buying coins at $0.00001","“It only needs 100x to match Doge.”"],["🍜","Instant noodles for alts","Now it’s not poverty, it’s a strategy."],["📺","Crypto streams 24/7","Watched the chart. The chart watched back."],["🧊","Cold wallet in a drawer","The drawer vanished during the move."],["🤡","Saying “I knew it”","Knew it. Bought nothing. Told no one."],["💸","Not checking the address","Sent to nowhere. Very decentralized."],["🔔","Price alerts for everything","The phone rang. Nobody answered."],["🏆","Flexing PnL screenshots","The screenshot lasted five minutes."],["☕","Last USDT on coffee","Coffee cost more than the coin."],["📅","“Altseason is tomorrow”","Tomorrow never came."],["🧮","Counting in sats","So many zeros. So little hope."],["🐳","Tracking whale wallets","The whale noticed you back."],["🛒","Weekly DCA","Too boring. Too smart."],["🪫","20% APY staking","APY was 20%. The coin was −90%."],["📢","Shilling to friends","Friends no longer reply."],["🧘","Staying calm in the red","Calm is also a form of liquidation."]];
+const RK=["Exit Liquidity 🥲","Paper Hands 🧻","Diamond Hands 💎","Whale 🐋","Satoshi 👑"];
+const OK=["Insider? 👀","Are you sure you’re not a whale?","Called it. Still not financial advice.","Big brain. Zero leverage."],NO=["Exit liquidity 🥲","Buy the dip. Repeat.","Wrong. But you’re still holding.","The market had other plans."];
+const API="/api";
+let uid="";try{uid=localStorage.getItem("lch.uid")||"";if(!uid){uid=crypto.randomUUID();localStorage.setItem("lch.uid",uid)}}catch(e){}
+if(!uid)uid="s"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+const $=id=>document.getElementById(id);
+let ST=null,mode="v",draft={v:null,g:null},err="";
+async function load(){try{const r=await fetch(API+"/state?uid="+encodeURIComponent(uid));if(!r.ok)throw new Error();ST=await r.json();err=""}catch(e){err="Can’t reach the server. Try again in a moment."}render()}
+const chip=(i,cls)=>`<button class="chip ${cls}" data-i="${i}"><span class="e">${H[i][0]}</span>${H[i][1]}</button>`;
+function fly(em){for(let k=0;k<9;k++){const s=document.createElement("span");s.className="fly";s.textContent=em;s.style.left=(6+Math.random()*84)+"%";s.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2100)}}
+function render(){
+ if(!ST){$("app").innerHTML=`<div class="card"><p class="sub" style="margin:0">${err||"Loading the degens…"}</p></div>`;return}
+ const day=+ST.day,pk=ST.picks,res=ST.results,dead=new Set(res.map(r=>+r.out)),alive=H.map((_,i)=>i).filter(i=>!dead.has(i));
+ $("sDay").textContent=day;$("sLeft").textContent=alive.length;
+ const by={};res.forEach(r=>by[r.day]=r);
+ let st=0;for(let d=day-1;d>=1;d--){const p=pk[d];if(p&&by[d]&&p.g===by[d].out)st++;else break}
+ let h=err?`<div class="res no">${err}</div>`:"";
+ h+=`<div class="card"><h2>🔥 Alpha streak: ${st} · <span class="rank">${RK[Math.min(4,Math.floor(st/2))]}</span></h2><p class="sub" style="margin:0">Every 2 correct guesses = new rank. Max rank: Satoshi.</p></div>`;
+ if(alive.length===1){const w=alive[0];
+  h+=`<div class="card win"><span class="e">${H[w][0]}</span><h2>Last habit standing: ${H[w][1]}</h2><p class="sub">It outlived everyone. Congrats, it’s now your only strategy.</p></div>`;
+  $("cta").hidden=true}
+ else{
+  const mine=pk[day];
+  if(res.length){const L=res[res.length-1],pg=pk[L.day],ok=pg&&pg.g===L.out,tot=+L.total||1;
+   h+=`<div class="card"><h2>Daily Rug · Day ${L.day}</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>REKT. ${H[L.out][2]}</i></div>`+
+    (pg?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
+    L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${Math.min(100,+t.n/tot*100*3.5)}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
+    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p></div>`}
+  if(mine){
+   h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>Burn</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>Crowd call</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p></div>`;
+   $("cta").hidden=true}
+  else{
+   h+=`<div class="card"><h2>Day ${day}: who gets rekt?</h2><div class="seg"><button data-m="v" class="${mode==="v"?"on":""}">🔥 My burn${draft.v!=null?" ✓":""}</button><button data-m="g" class="${mode==="g"?"on":""}">🔮 Call the crowd${draft.g!=null?" ✓":""}</button></div>
+   <p class="sub">${mode==="v"?"Which habit would YOU burn?":"Which habit will the majority kill? Spoiler: nobody knows."}</p>
+   <div class="grid">${alive.map(i=>chip(i,(draft.v===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div></div>`;
+   $("cta").hidden=false;$("lock").disabled=draft.v==null||draft.g==null}
+ }
+ h+=`<div class="card"><h2>🧱 Wall of Rekt (${res.length})</h2><div class="yard">${res.length?res.slice().reverse().map(r=>`<div><b>${H[r.out][0]} ${H[r.out][1]}</b> · day ${+r.day}<br>${H[r.out][2]}</div>`).join(""):"<div>Empty for now. Everyone is still alive and degenerating.</div>"}</div></div>`;
+ $("app").innerHTML=h;
+}
+$("app").addEventListener("click",e=>{
+ const m=e.target.closest("[data-m]");if(m){mode=m.dataset.m;render();return}
+ const c=e.target.closest(".chip");if(c){draft[mode]=+c.dataset.i;if(mode==="v"&&draft.g==null)mode="g";render()}});
+$("lock").onclick=async()=>{$("lock").disabled=true;
+ try{const r=await fetch(API+"/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,v:draft.v,g:draft.g})});
+  if(!r.ok&&r.status!==409){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Vote failed")}
+  draft={v:null,g:null};mode="v";await load();fly("🚀")}
+ catch(e){err=e.message||"Vote failed";render()}};
+$("copyCa").onclick=async()=>{const b=$("copyCa"),i=$("ca");try{await navigator.clipboard.writeText(i.value);b.textContent="Copied ✓";fly("🍼")}catch(e){i.focus();i.select();b.textContent="Select & copy"}setTimeout(()=>b.textContent="Copy CA",1800)};
+function tick(){const n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1),s=Math.floor((t-n.getTime())/1000),p=x=>String(x).padStart(2,"0");
+ $("sTimer").textContent=p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60);if(s===0)setTimeout(load,3000)}
+setInterval(tick,1000);tick();render();load();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>
