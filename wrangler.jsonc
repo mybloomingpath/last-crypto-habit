@@ -1,0 +1,9 @@
+{
+  "name": "last-crypto-habit",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "lch-db", "database_id": "25b07290-54d6-4a3d-a7f1-5e65aed2edea" }
+  ]
+}
