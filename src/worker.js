@@ -48,7 +48,7 @@ async function vote(request, db) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + ":" + today + ":lch"));
   const h = [...new Uint8Array(buf)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
   const c = await db.prepare("SELECT COUNT(*) AS n FROM votes WHERE day=? AND ip=?").bind(today, h).first();
-  if (c.n >= 3) return json({ error: "Too many votes from this network today" }, 429);
+  if (c.n >= 20) return json({ error: "Too many votes from this network today" }, 429);
   const r = await db.prepare("INSERT OR IGNORE INTO votes(day,uid,v,g,ip) VALUES(?,?,?,?,?)").bind(today, uid, v, g, h).run();
   if (!r.meta.changes) return json({ error: "You already voted today" }, 409);
   return json({ ok: true });
