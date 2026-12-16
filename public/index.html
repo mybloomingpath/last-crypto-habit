@@ -27,6 +27,7 @@ h1{font-size:30px;line-height:1.1;margin:0 0 4px;background:linear-gradient(90de
 .card h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.6px}
 .seg{display:flex;gap:6px;margin-bottom:10px}
 .seg button{flex:1;padding:10px 6px;border-radius:10px;border:1px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.seg button:disabled{opacity:.4;cursor:default}
 .seg button.on{background:linear-gradient(90deg,var(--a),var(--c));color:var(--ink);border-color:transparent;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 .chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1.5px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:11px;line-height:1.25;text-align:center;cursor:pointer;transition:transform .12s}
@@ -65,6 +66,19 @@ h1{font-size:30px;line-height:1.1;margin:0 0 4px;background:linear-gradient(90de
 textarea{width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:13px;resize:none}
 .why{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;background:var(--dead);border-left:3px solid var(--b);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
 .why button{background:none;border:0;color:var(--mu);font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(5,3,12,.72);display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));z-index:50;backdrop-filter:blur(3px)}
+.ov[hidden]{display:none}
+.sheet{position:relative;width:100%;max-width:520px;max-height:100%;overflow:auto;background:var(--card);border:1px solid var(--c);border-radius:18px;padding:18px 16px;box-shadow:0 0 40px -8px var(--c)}
+.sheet h2{font-size:16px;margin:0 28px 6px 0}
+.sheet .x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mu);font-size:26px;line-height:1;cursor:pointer}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pc{padding:7px 10px;border-radius:20px;border:1px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:12px;cursor:pointer}
+.pc:active{border-color:var(--b)}
+.cnt{text-align:right;font-size:11px;color:var(--mu);margin:2px 0 6px}
+.mb{display:flex;gap:8px;margin-top:8px}
+.mb button{flex:1;padding:12px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--b),var(--a),var(--c));color:var(--ink);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.mb .ghost{background:none;border:1px solid var(--bd);color:var(--tx);font-weight:600}
+.mb button:disabled{opacity:.5}
 .fly{position:fixed;bottom:80px;font-size:30px;pointer-events:none;animation:f 1.5s ease-out forwards;z-index:9}
 @keyframes f{to{transform:translateY(-65vh) rotate(25deg);opacity:0}}
 </style>
@@ -83,6 +97,7 @@ textarea{width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px sol
 <div class="card sup"><span class="bb">🍼</span><h2>Support the project: $BabyStonks</h2><p class="sub" style="margin:0">This game is fueled by $BabyStonks on Solana. Hold it, meme it, or just tell a friend. Every bit helps us ship more habits to bury.</p><input id="ca" readonly value="3Szx3PL2eugBcgpfVu6WyPuTJGkn8D82q2Ke5y1fLoat" aria-label="Contract address"><div class="btns"><button id="copyCa">Copy CA</button><a href="https://babystonks.org" target="_blank" rel="noopener">Website</a><a href="https://x.com/BabyStonksCoin" target="_blank" rel="noopener">X / Twitter</a></div><p class="sub" style="margin:10px 0 0;font-size:11px">Not financial advice. Memecoins are extremely volatile, you can lose everything. DYOR.</p></div>
 </main>
 <div class="cta" id="cta" hidden><button id="lock" disabled>Sign the tx (nfa)</button></div>
+<div class="ov" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT"><button class="x" id="mClose" aria-label="Close">×</button><h2 id="mT">💬 Why do you burn <span id="mBurn"></span>?</h2><p class="sub">Optional. Pick a reason, write your own, or skip. Next you’ll predict what the majority picks.</p><div class="pre" id="mPre"></div><textarea id="why" maxlength="140" rows="2" placeholder="Or write your own (no links)"></textarea><div class="cnt" id="mCnt">0/140</div><p class="res no" id="mErr" hidden></p><div class="mb"><button class="ghost" id="mSkip">Skip reason</button><button id="mSend">Sign tx 1/2</button></div></div></div>
 <script>
 const H=[["📈","Buying the top","Bought the top. Sold the bottom. Classic."],["🔄","Refreshing price every 5 min","Died hitting F5."],["💎","Holding to zero","Held even when there was nothing left to hold."],["🐸","3 AM memecoins","Rug pulls don’t check the time."],["🔑","Seed phrase in Notes","Hackers say thanks for the contribution."],["🚀","“Few more days to the Moon”","The Moon was closed for maintenance."],["📏","Drawing lines on charts","The lines were beautiful. The gains weren’t."],["🐦","Trusting crypto influencers","They already sold."],["⚡","100x leverage","Lived fast. Liquidated faster."],["🛑","No stop-loss","Stop-loss was on the roadmap."],["🎰","Airdrop farming","Spent $500 in gas for $12."],["🧻","Paper hands","Sold an hour before +300%."],["🤝","Trusting “the admin” on Telegram","Real admins never DM first. That wasn’t one."],["🌙","Trading at night","Sleep is for the liquidated."],["🔥","FOMO buying","Entered on a green candle. Exited on a red one."],["😱","Panic-selling the bottom","Sold the bottom. Less crowded there."],["🖼️","Buying ape JPEGs","The ape isn’t looking at you anymore."],["🏦","Leaving coins on exchange","Not your keys. Not your funeral."],["📄","Reading the whitepaper","Nobody finished it. Ever."],["💬","Living in Discord","Waiting for “soon” since 2021."],["🤑","“If I’d bought in 2015…”","Already a millionaire in a parallel universe."],["🤖","Trusting AI price predictions","The bot held to zero too."],["🧾","Not paying taxes","The tax office sends its regards."],["🎲","One last memecoin","“Last one” was said fifty times."],["🪙","Buying coins at $0.00001","“It only needs 100x to match Doge.”"],["🍜","Instant noodles for alts","Now it’s not poverty, it’s a strategy."],["📺","Crypto streams 24/7","Watched the chart. The chart watched back."],["🧊","Cold wallet in a drawer","The drawer vanished during the move."],["🤡","Saying “I knew it”","Knew it. Bought nothing. Told no one."],["💸","Not checking the address","Sent to nowhere. Very decentralized."],["🔔","Price alerts for everything","The phone rang. Nobody answered."],["🏆","Flexing PnL screenshots","The screenshot lasted five minutes."],["☕","Last USDT on coffee","Coffee cost more than the coin."],["📅","“Altseason is tomorrow”","Tomorrow never came."],["🧮","Counting in sats","So many zeros. So little hope."],["🐳","Tracking whale wallets","The whale noticed you back."],["🛒","Weekly DCA","Too boring. Too smart."],["🪫","20% APY staking","APY was 20%. The coin was −90%."],["📢","Shilling to friends","Friends no longer reply."],["🧘","Staying calm in the red","Calm is also a form of liquidation."]];
 const RK=["Exit Liquidity 🥲","Paper Hands 🧻","Diamond Hands 💎","Whale 🐋","Satoshi 👑"];
@@ -115,28 +130,46 @@ function render(){
     L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${Math.min(100,+t.n/tot*100*3.5)}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
     `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p>`+wh+`</div>`}
   if(mine){
-   h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>Burn</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>Crowd call</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p></div>`;
+   h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p></div>`;
    $("cta").hidden=true}
   else{
-   h+=`<div class="card"><h2>Day ${day}: who gets rekt?</h2><div class="seg"><button data-m="v" class="${mode==="v"?"on":""}">🔥 My burn${draft.v!=null?" ✓":""}</button><button data-m="g" class="${mode==="g"?"on":""}">🔮 Call the crowd${draft.g!=null?" ✓":""}</button></div>
-   <p class="sub">${mode==="v"?"Which habit would YOU burn?":"Which habit will the majority kill? Spoiler: nobody knows."}</p>
-   <div class="grid">${alive.map(i=>chip(i,(draft.v===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div><p class="sub" style="margin:12px 0 4px">💬 Why would you burn it? (optional, max 140 chars, no links)</p><textarea id="why" maxlength="140" rows="2" placeholder="e.g. my seed phrase is in Notes and I’m fine">${esc(draft.why||"")}</textarea></div>`;
-   $("cta").hidden=false;$("lock").disabled=draft.v==null||draft.g==null}
+   const s2=mode==="g";
+   h+=`<div class="card"><h2>Day ${day}: who gets rekt?</h2><div class="seg"><button data-m="v" class="${!s2?"on":""}">① My vote${draft.signed?" ✓":""}</button><button data-m="g" class="${s2?"on":""}" ${draft.signed?"":"disabled"}>② Predict the rug${draft.g!=null?" ✓":""}</button></div>`+
+   (s2?`<div class="res ok">✅ Tx 1/2 signed: you voted to burn ${H[draft.v][0]} ${H[draft.v][1]}. Now predict which habit the MAJORITY will pick today.</div>`:"")+
+   `<p class="sub">${s2?"Step 2/2 · Predict the rug: which habit will get the most votes today? Right guess = streak + rank.":"Step 1/2 · Your vote: which habit would YOU burn?"}</p>
+   <div class="grid">${alive.map(i=>chip(i,(draft.v===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div></div>`;
+   $("cta").hidden=false;
+   $("lock").textContent=s2?"Sign tx 2/2 · Predict the rug":"Sign tx 1/2 · My vote";
+   $("lock").disabled=s2?draft.g==null:draft.v==null}
  }
  h+=`<div class="card"><h2>🧱 Wall of Rekt (${res.length})</h2><div class="yard">${res.length?res.slice().reverse().map(r=>`<div><b>${H[r.out][0]} ${H[r.out][1]}</b> · day ${+r.day}<br>${H[r.out][2]}</div>`).join(""):"<div>Empty for now. Everyone is still alive and degenerating.</div>"}</div></div>`;
  $("app").innerHTML=h;
 }
-$("app").addEventListener("input",e=>{if(e.target.id==="why")draft.why=e.target.value});
 $("app").addEventListener("click",e=>{
  const rb=e.target.closest("[data-r]");if(rb){reportReason(+rb.dataset.r);return}
- const m=e.target.closest("[data-m]");if(m){mode=m.dataset.m;render();return}
- const c=e.target.closest(".chip");if(c){draft[mode]=+c.dataset.i;if(mode==="v"&&draft.g==null)mode="g";render()}});
+ const m=e.target.closest("[data-m]");if(m){if(m.dataset.m==="v")draft.signed=false;mode=m.dataset.m;render();return}
+ const c=e.target.closest(".chip");if(c){draft[mode]=+c.dataset.i;render()}});
 async function reportReason(id){if(rep.has(id))return;try{const r=await fetch(API+"/report",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,id})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Report failed")}rep.add(id);err=""}catch(e){err=e.message}render()}
-$("lock").onclick=async()=>{$("lock").disabled=true;
- try{const r=await fetch(API+"/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,v:draft.v,g:draft.g,why:draft.why})});
+const PRESETS=["It cost me money 💸","Pure cope","Pure FOMO","Never worked once","Ruined my sleep 😴","My uncle told me to","Gave me trauma","Just for the memes"];
+PRESETS.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="pc";b.textContent=t;b.onclick=()=>{$("why").value=t;$("mCnt").textContent=t.length+"/140";showErr("")};$("mPre").appendChild(b)});
+function showErr(t){const e=$("mErr");e.textContent=t;e.hidden=!t}
+function openModal(){if(draft.v==null)return;$("mBurn").textContent=H[draft.v][0]+" "+H[draft.v][1];$("why").value=draft.why||"";$("mCnt").textContent=$("why").value.length+"/140";showErr("");$("modal").hidden=false}
+function closeModal(){$("modal").hidden=true}
+function signStep1(why){draft.why=why||"";draft.signed=true;mode="g";closeModal();render();window.scrollTo({top:0,behavior:"smooth"})}
+async function sendVote(){const b=$("lock");b.disabled=true;
+ try{const r=await fetch(API+"/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,v:draft.v,g:draft.g,why:draft.why||""})});
   if(!r.ok&&r.status!==409){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Vote failed")}
-  draft={v:null,g:null,why:""};mode="v";await load();fly("🚀")}
- catch(e){err=e.message||"Vote failed";render();window.scrollTo({top:0,behavior:"smooth"})}};
+  draft={v:null,g:null,why:"",signed:false};mode="v";await load();fly("🚀")}
+ catch(e){const m=e.message||"Vote failed";
+  if(/reason|links/i.test(m)){draft.signed=false;mode="v";render();openModal();showErr(m)}
+  else{err=m;render();window.scrollTo({top:0,behavior:"smooth"})}}}
+$("lock").onclick=()=>{if(mode==="v")openModal();else sendVote()};
+$("mSkip").onclick=()=>signStep1("");
+$("mSend").onclick=()=>signStep1($("why").value);
+$("mClose").onclick=closeModal;
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("why").addEventListener("input",()=>{$("mCnt").textContent=$("why").value.length+"/140";showErr("")});
 $("copyCa").onclick=async()=>{const b=$("copyCa"),i=$("ca");try{await navigator.clipboard.writeText(i.value);b.textContent="Copied ✓";fly("🍼")}catch(e){i.focus();i.select();b.textContent="Select & copy"}setTimeout(()=>b.textContent="Copy CA",1800)};
 function tick(){const n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1),s=Math.floor((t-n.getTime())/1000),p=x=>String(x).padStart(2,"0");
  $("sTimer").textContent=p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60);if(s===0)setTimeout(load,3000)}
