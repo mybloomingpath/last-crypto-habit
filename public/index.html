@@ -10,14 +10,14 @@
 <meta property="og:site_name" content="Last Crypto Habit">
 <meta property="og:title" content="Last Crypto Habit 🪙">
 <meta property="og:description" content="One degen habit dies every day. Vote, predict the rug, build your streak. Free, no wallet needed.">
-<meta property="og:url" content="https://last-crypto-habit.mbth.workers.dev/">
-<meta property="og:image" content="https://last-crypto-habit.mbth.workers.dev/og.png">
+<meta property="og:url" content="https://last-crypto-habit.mybloomingpath.workers.dev/">
+<meta property="og:image" content="https://last-crypto-habit.mybloomingpath.workers.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Last Crypto Habit 🪙">
 <meta name="twitter:description" content="One degen habit dies every day. Vote, predict the rug, build your streak.">
-<meta name="twitter:image" content="https://last-crypto-habit.mbth.workers.dev/og.png">
+<meta name="twitter:image" content="https://last-crypto-habit.mybloomingpath.workers.dev/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🪙%3C/text%3E%3C/svg%3E">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -42,6 +42,7 @@ h1{font-size:30px;line-height:1.1;margin:0 0 4px;background:linear-gradient(90de
 .seg{display:flex;gap:6px;margin-bottom:10px}
 .seg button{flex:1;padding:10px 6px;border-radius:10px;border:1px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
 .seg button:disabled{opacity:.4;cursor:default}
+.seg button.on:disabled{opacity:1}
 .seg button.on{background:linear-gradient(90deg,var(--a),var(--c));color:var(--ink);border-color:transparent;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 .chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1.5px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:11px;line-height:1.25;text-align:center;cursor:pointer;transition:transform .12s}
@@ -140,20 +141,20 @@ function render(){
   $("cta").hidden=true}
  else{
   const mine=pk[day];
-  if(res.length){const L=res[res.length-1],pg=pk[L.day],ok=pg&&pg.g===L.out,tot=+L.total||1;const wh=(ST.reasons||[]).length?"<h2 style=\"margin:14px 0 6px\">💬 Why degens burned it</h2>"+ST.reasons.map(x=>`<div class="why"><span>“${esc(x.text)}”</span><button data-r="${+x.id}">${rep.has(+x.id)?"reported ✓":"report"}</button></div>`).join(""):"";
+  if(res.length){const L=res[res.length-1],pg=pk[L.day],ok=pg&&pg.g>=0&&pg.g===L.out,tot=+L.total||1;const wh=(ST.reasons||[]).length?"<h2 style=\"margin:14px 0 6px\">💬 Why degens burned it</h2>"+ST.reasons.map(x=>`<div class="why"><span>“${esc(x.text)}”</span><button data-r="${+x.id}">${rep.has(+x.id)?"reported ✓":"report"}</button></div>`).join(""):"";
    h+=`<div class="card"><h2>Daily Rug · Day ${L.day}</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>REKT. ${H[L.out][2]}</i></div>`+
-    (pg?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
+    (pg&&pg.g>=0?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
     L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${Math.min(100,+t.n/tot*100*3.5)}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
     `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p>`+wh+shareRow("rug")+`</div>`}
-  if(mine){
+  if(mine&&mine.g>=0){
    h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p>${shareRow("vote")}</div>`;
    $("cta").hidden=true}
   else{
-   const s2=mode==="g";
-   h+=`<div class="card"><h2>Day ${day}: who gets rekt?</h2><div class="seg"><button data-m="v" class="${!s2?"on":""}">① My vote${draft.signed?" ✓":""}</button><button data-m="g" class="${s2?"on":""}" ${draft.signed?"":"disabled"}>② Predict the rug${draft.g!=null?" ✓":""}</button></div>`+
-   (s2?`<div class="res ok">✅ Tx 1/2 signed: you voted to burn ${H[draft.v][0]} ${H[draft.v][1]}. Now predict which habit the MAJORITY will pick today.</div>`:"")+
-   `<p class="sub">${s2?"Step 2/2 · Predict the rug: which habit will get the most votes today? Right guess = streak + rank.":"Step 1/2 · Your vote: which habit would YOU burn?"}</p>
-   <div class="grid">${alive.map(i=>chip(i,(draft.v===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div></div>`;
+   const pend=mine&&mine.g===-1,s2=!!pend;mode=s2?"g":"v";const vSel=s2?mine.v:draft.v;
+   h+=`<div class="card"><h2>Day ${day}: who gets rekt?</h2><div class="seg"><button data-m="v" disabled class="${!s2?"on":""}">① My vote${s2?" ✓":""}</button><button data-m="g" disabled class="${s2?"on":""}">② Predict the rug${s2&&draft.g!=null?" ✓":""}</button></div>`+
+   (s2?`<div class="res ok">✅ Tx 1/2 signed: your vote to burn ${H[mine.v][0]} ${H[mine.v][1]} is saved. Now predict which habit the MAJORITY will pick today.</div>`:"")+
+   `<p class="sub">${s2?"Step 2/2 · Predict the rug: which habit will get the most votes today? Right guess = streak + rank.":"Step 1/2 · Your vote: which habit would YOU burn? It’s saved as soon as you sign."}</p>
+   <div class="grid">${alive.map(i=>chip(i,(vSel===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div></div>`;
    $("cta").hidden=false;
    $("lock").textContent=s2?"Sign tx 2/2 · Predict the rug":"Sign tx 1/2 · My vote";
    $("lock").disabled=s2?draft.g==null:draft.v==null}
@@ -170,7 +171,7 @@ const shareRow=k=>`<div class="sh" data-k="${k}"><button data-sh="x">Share on X<
 function shareText(k){const day=+ST.day,pk=ST.picks,res=ST.results,tag=" #LastCryptoHabit 🍼 $BabyStonks";
  if(k==="vote"){const m=pk[day];if(!m)return"";return `I just burned ${H[m.v][0]} ${H[m.v][1]} and bet the crowd buries ${H[m.g][0]} ${H[m.g][1]}. Day ${day} of Last Crypto Habit 🪙 Which degen habit would you kill?`+tag}
  const L=res[res.length-1];if(!L)return"";const pg=pk[L.day],by={};res.forEach(r=>by[r.day]=r);let st=0;for(let d=day-1;d>=1;d--){const p=pk[d];if(p&&by[d]&&p.g===by[d].out)st++;else break}
- return `Day ${L.day}: ${H[L.out][0]} ${H[L.out][1]} got REKT 🪦 `+(pg?(pg.g===L.out?"I called it ✅":"I missed it ❌")+` · Alpha streak ${st} 🔥`:"What would you burn next?")+tag}
+ return `Day ${L.day}: ${H[L.out][0]} ${H[L.out][1]} got REKT 🪦 `+(pg&&pg.g>=0?(pg.g===L.out?"I called it ✅":"I missed it ❌")+` · Alpha streak ${st} 🔥`:"What would you burn next?")+tag}
 async function doShare(a,k,btn){const t=shareText(k);if(!t)return;const u=location.origin+"/";
  if(a==="x"){window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(u),"_blank","noopener");return}
  if(a==="n"){try{await navigator.share({text:t,url:u})}catch(e){}return}
@@ -182,15 +183,16 @@ PRESETS.forEach(t=>{const b=document.createElement("button");b.type="button";b.c
 function showErr(t){const e=$("mErr");e.textContent=t;e.hidden=!t}
 function openModal(){if(draft.v==null)return;$("mBurn").textContent=H[draft.v][0]+" "+H[draft.v][1];$("why").value=draft.why||"";$("mCnt").textContent=$("why").value.length+"/140";showErr("");$("modal").hidden=false}
 function closeModal(){$("modal").hidden=true}
-function signStep1(why){draft.why=why||"";draft.signed=true;mode="g";closeModal();render();window.scrollTo({top:0,behavior:"smooth"})}
-async function sendVote(){const b=$("lock");b.disabled=true;
- try{const r=await fetch(API+"/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,v:draft.v,g:draft.g,why:draft.why||""})});
-  if(!r.ok&&r.status!==409){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Vote failed")}
-  draft={v:null,g:null,why:"",signed:false};mode="v";await load();fly("🚀")}
- catch(e){const m=e.message||"Vote failed";
-  if(/reason|links/i.test(m)){draft.signed=false;mode="v";render();openModal();showErr(m)}
-  else{err=m;render();window.scrollTo({top:0,behavior:"smooth"})}}}
-$("lock").onclick=()=>{if(mode==="v")openModal();else sendVote()};
+async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({uid},body))});
+ if(!r.ok&&r.status!==409){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Request failed")}}
+async function signStep1(why){const bs=[$("mSend"),$("mSkip")];bs.forEach(b=>b.disabled=true);
+ try{await post("/vote",{v:draft.v,why:why||""});closeModal();draft={v:null,g:null,why:""};await load();window.scrollTo({top:0,behavior:"smooth"})}
+ catch(e){showErr(e.message||"Vote failed")}
+ bs.forEach(b=>b.disabled=false)}
+async function signStep2(){$("lock").disabled=true;
+ try{await post("/predict",{g:draft.g});draft={v:null,g:null,why:""};await load();fly("🚀")}
+ catch(e){err=e.message||"Prediction failed";render();window.scrollTo({top:0,behavior:"smooth"})}}
+$("lock").onclick=()=>{if(mode==="v")openModal();else signStep2()};
 $("mSkip").onclick=()=>signStep1("");
 $("mSend").onclick=()=>signStep1($("why").value);
 $("mClose").onclick=closeModal;
