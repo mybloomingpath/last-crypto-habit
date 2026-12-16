@@ -83,8 +83,8 @@ async function state(request, db) {
 
 async function vote(request, db, env) {
   let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request" }, 400); }
-  const uid = String(b.uid || ""), v = b.v, g = b.g;
-  if (uid.length < 8 || uid.length > 64 || !Number.isInteger(v) || !Number.isInteger(g) || v < 0 || g < 0 || v >= N || g >= N) return json({ error: "Bad vote" }, 400);
+  const uid = String(b.uid || ""), v = b.v, g = (b.g === undefined || b.g === null) ? -1 : b.g; // g = -1 means "prediction not signed yet"
+  if (uid.length < 8 || uid.length > 64 || !Number.isInteger(v) || !Number.isInteger(g) || v < 0 || g < -1 || v >= N || g >= N) return json({ error: "Bad vote" }, 400);
   const why = cleanReason(b.why);
   if (why) {
     if (why.length < 3) return json({ error: "Reason is too short. Write at least 3 characters or leave it blank." }, 400);
@@ -105,6 +105,22 @@ async function vote(request, db, env) {
   const r = await db.prepare("INSERT OR IGNORE INTO votes(day,uid,v,g,ip) VALUES(?,?,?,?,?)").bind(today, uid, v, g, h).run();
   if (!r.meta.changes) return json({ error: "You already voted today" }, 409);
   if (why) await db.prepare("INSERT OR IGNORE INTO reasons(day,uid,v,text,created) VALUES(?,?,?,?,?)").bind(today, uid, v, why, Date.now()).run();
+  return json({ ok: true });
+}
+
+// Tx 2/2: lock the prediction for a vote that was already signed today.
+async function predict(request, db) {
+  let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request" }, 400); }
+  const uid = String(b.uid || ""), g = b.g;
+  if (uid.length < 8 || uid.length > 64 || !Number.isInteger(g) || g < 0 || g >= N) return json({ error: "Bad prediction" }, 400);
+  const today = dayNow();
+  await resolve(db, today);
+  const dead = new Set((await results(db)).map(r => r.out));
+  if (dead.has(g)) return json({ error: "That habit is already dead" }, 400);
+  const row = await db.prepare("SELECT g FROM votes WHERE day=? AND uid=?").bind(today, uid).first();
+  if (!row) return json({ error: "Sign your vote first" }, 404);
+  if (row.g !== -1) return json({ error: "Prediction already locked" }, 409);
+  await db.prepare("UPDATE votes SET g=? WHERE day=? AND uid=? AND g=-1").bind(g, today, uid).run();
   return json({ ok: true });
 }
 
@@ -130,6 +146,7 @@ export default {
       try {
         if (p === "/api/state" && request.method === "GET") return await state(request, env.DB);
         if (p === "/api/vote" && request.method === "POST") return await vote(request, env.DB, env);
+        if (p === "/api/predict" && request.method === "POST") return await predict(request, env.DB);
         if (p === "/api/report" && request.method === "POST") return await report(request, env.DB);
       } catch (e) { return json({ error: "Server error" }, 500); }
       return json({ error: "Not found" }, 404);
@@ -137,4 +154,3 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
-
