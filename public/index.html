@@ -96,6 +96,19 @@ textarea{width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px sol
 .mb button:disabled{opacity:.5}
 .sh{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sh button{flex:1;min-width:90px;padding:10px 8px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--b),var(--a));color:var(--ink);font:inherit;font-size:12px;font-weight:800;text-transform:uppercase;cursor:pointer}
+.lbrow{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;margin:4px 0;background:var(--dead);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.lbrow b{width:30px}.lbrow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbrow small{color:var(--mu);font-size:11px}.lbrow em{font-style:normal;color:var(--b);font-weight:800}
+.frm{display:flex;gap:6px;margin:6px 0}
+input.tx{flex:1;min-width:0;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--dead);color:var(--tx);font:inherit;font-size:13px}
+.frm button{padding:9px 14px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--b),var(--a));color:var(--ink);font:inherit;font-weight:800;font-size:12px;text-transform:uppercase;cursor:pointer}
+.sg{display:flex;align-items:center;gap:8px;background:var(--dead);border-left:3px solid var(--a);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
+.sg>div{flex:1;min-width:0}.sg b{display:block}.sg i{display:block;font-size:11px;color:var(--mu);font-style:italic}
+.sg button{background:none;border:1px solid var(--bd);border-radius:8px;color:var(--tx);font:inherit;font-size:12px;padding:5px 8px;cursor:pointer}
+.sg button:disabled{opacity:.5;cursor:default}.sg .rp{border:0;color:var(--mu);font-size:10px}
+.risk{font-size:11px;color:var(--mu);border-left:3px solid var(--c);padding:4px 8px;margin:10px 0 0}
+.sh a{flex:1;min-width:90px;padding:10px 8px;border-radius:10px;background:linear-gradient(90deg,var(--b),var(--a));color:var(--ink);font-size:12px;font-weight:800;text-transform:uppercase;text-decoration:none;text-align:center}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.stats4 div{background:var(--dead);border-radius:10px;padding:8px 4px;text-align:center}.stats4 b{display:block;font-size:16px;color:var(--b)}.stats4 span{font-size:10px;color:var(--mu);text-transform:uppercase}
+.rec{font-size:20px;letter-spacing:2px}
 .fly{position:fixed;bottom:80px;font-size:30px;pointer-events:none;animation:f 1.5s ease-out forwards;z-index:9}
 @keyframes f{to{transform:translateY(-65vh) rotate(25deg);opacity:0}}
 </style>
@@ -115,6 +128,7 @@ textarea{width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px sol
 </main>
 <div class="cta" id="cta" hidden><button id="lock" disabled>Sign the tx (nfa)</button></div>
 <div class="ov" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT"><button class="x" id="mClose" aria-label="Close">×</button><h2 id="mT">💬 Why do you burn <span id="mBurn"></span>?</h2><p class="sub">Optional. Pick a reason, write your own, or skip. Next you’ll predict what the majority picks.</p><div class="pre" id="mPre"></div><textarea id="why" maxlength="140" rows="2" placeholder="Or write your own (no links)"></textarea><div class="cnt" id="mCnt">0/140</div><p class="res no" id="mErr" hidden></p><div class="mb"><button class="ghost" id="mSkip">Skip reason</button><button id="mSend">Sign tx 1/2</button></div></div></div>
+<div class="ov" id="pmodal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" id="pClose" aria-label="Close">×</button><div id="pbody"></div></div></div>
 <script>
 const H=[["📈","Buying the top","Bought the top. Sold the bottom. Classic."],["🔄","Refreshing price every 5 min","Died hitting F5."],["💎","Holding to zero","Held even when there was nothing left to hold."],["🐸","3 AM memecoins","Rug pulls don’t check the time."],["🔑","Seed phrase in Notes","Hackers say thanks for the contribution."],["🚀","“Few more days to the Moon”","The Moon was closed for maintenance."],["📏","Drawing lines on charts","The lines were beautiful. The gains weren’t."],["🐦","Trusting crypto influencers","They already sold."],["⚡","100x leverage","Lived fast. Liquidated faster."],["🛑","No stop-loss","Stop-loss was on the roadmap."],["🎰","Airdrop farming","Spent $500 in gas for $12."],["🧻","Paper hands","Sold an hour before +300%."],["🤝","Trusting “the admin” on Telegram","Real admins never DM first. That wasn’t one."],["🌙","Trading at night","Sleep is for the liquidated."],["🔥","FOMO buying","Entered on a green candle. Exited on a red one."],["😱","Panic-selling the bottom","Sold the bottom. Less crowded there."],["🖼️","Buying ape JPEGs","The ape isn’t looking at you anymore."],["🏦","Leaving coins on exchange","Not your keys. Not your funeral."],["📄","Reading the whitepaper","Nobody finished it. Ever."],["💬","Living in Discord","Waiting for “soon” since 2021."],["🤑","“If I’d bought in 2015…”","Already a millionaire in a parallel universe."],["🤖","Trusting AI price predictions","The bot held to zero too."],["🧾","Not paying taxes","The tax office sends its regards."],["🎲","One last memecoin","“Last one” was said fifty times."],["🪙","Buying coins at $0.00001","“It only needs 100x to match Doge.”"],["🍜","Instant noodles for alts","Now it’s not poverty, it’s a strategy."],["📺","Crypto streams 24/7","Watched the chart. The chart watched back."],["🧊","Cold wallet in a drawer","The drawer vanished during the move."],["🤡","Saying “I knew it”","Knew it. Bought nothing. Told no one."],["💸","Not checking the address","Sent to nowhere. Very decentralized."],["🔔","Price alerts for everything","The phone rang. Nobody answered."],["🏆","Flexing PnL screenshots","The screenshot lasted five minutes."],["☕","Last USDT on coffee","Coffee cost more than the coin."],["📅","“Altseason is tomorrow”","Tomorrow never came."],["🧮","Counting in sats","So many zeros. So little hope."],["🐳","Tracking whale wallets","The whale noticed you back."],["🛒","Weekly DCA","Too boring. Too smart."],["🪫","20% APY staking","APY was 20%. The coin was −90%."],["📢","Shilling to friends","Friends no longer reply."],["🧘","Staying calm in the red","Calm is also a form of liquidation."]];
 const RK=["Exit Liquidity 🥲","Paper Hands 🧻","Diamond Hands 💎","Whale 🐋","Satoshi 👑"];
@@ -125,12 +139,13 @@ if(!uid)uid="s"+Math.random().toString(36).slice(2)+Date.now().toString(36);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let ST=null,mode="v",draft={v:null,g:null,why:""},err="",rep=new Set();
-async function load(){try{const r=await fetch(API+"/state?uid="+encodeURIComponent(uid));if(!r.ok)throw new Error();ST=await r.json();err=""}catch(e){err="Can’t reach the server. Try again in a moment."}render()}
+async function load(){try{const r=await fetch(API+"/state?uid="+encodeURIComponent(uid));if(!r.ok)throw new Error();ST=await r.json();err="";(ST.habits||[]).forEach(x=>{H[+x.id]=[x.e,x.n,x.p]})}catch(e){err="Can’t reach the server. Try again in a moment."}render();if(ST)loadExtras()}
 const chip=(i,cls)=>`<button class="chip ${cls}" data-i="${i}"><span class="e">${H[i][0]}</span>${H[i][1]}</button>`;
 function fly(em){for(let k=0;k<9;k++){const s=document.createElement("span");s.className="fly";s.textContent=em;s.style.left=(6+Math.random()*84)+"%";s.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2100)}}
+const poolIds=d=>{const a=[];for(let i=0;i<40;i++)a.push(i);(ST.habits||[]).forEach(x=>{if(+x.a<=d)a.push(+x.id)});return a};
 function render(){
  if(!ST){$("app").innerHTML=`<div class="card"><p class="sub" style="margin:0">${err||"Loading the degens…"}</p></div>`;return}
- const day=+ST.day,pk=ST.picks,res=ST.results,dead=new Set(res.map(r=>+r.out)),alive=H.map((_,i)=>i).filter(i=>!dead.has(i));
+ const day=+ST.day,pk=ST.picks,res=ST.results,dead=new Set(res.map(r=>+r.out)),alive=poolIds(day).filter(i=>!dead.has(i));
  $("sDay").textContent=day;$("sLeft").textContent=alive.length;
  const by={};res.forEach(r=>by[r.day]=r);
  let st=0;for(let d=day-1;d>=1;d--){const p=pk[d];if(p&&by[d]&&p.g===by[d].out)st++;else break}
@@ -145,7 +160,7 @@ function render(){
    h+=`<div class="card"><h2>Daily Rug · Day ${L.day}</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>REKT. ${H[L.out][2]}</i></div>`+
     (pg&&pg.g>=0?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
     L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${Math.min(100,+t.n/tot*100*3.5)}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
-    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p>`+wh+shareRow("rug")+`</div>`}
+    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p>`+wh+shareRow("rug")+supportBlock()+`</div>`}
   if(mine&&mine.g>=0){
    h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p>${shareRow("vote")}</div>`;
    $("cta").hidden=true}
@@ -159,14 +174,48 @@ function render(){
    $("lock").textContent=s2?"Sign tx 2/2 · Predict the rug":"Sign tx 1/2 · My vote";
    $("lock").disabled=s2?draft.g==null:draft.v==null}
  }
+ h+=profileCard(st)+lbCard()+sgCard();
  h+=`<div class="card"><h2>🧱 Wall of Rekt (${res.length})</h2><div class="yard">${res.length?res.slice().reverse().map(r=>`<div><b>${H[r.out][0]} ${H[r.out][1]}</b> · day ${+r.day}<br>${H[r.out][2]}</div>`).join(""):"<div>Empty for now. Everyone is still alive and degenerating.</div>"}</div></div>`;
  $("app").innerHTML=h;
 }
 $("app").addEventListener("click",e=>{
+ const ca=e.target.closest("[data-ca]");if(ca){navigator.clipboard.writeText(CA).then(()=>{ca.textContent="Copied ✓";fly("🍼")}).catch(()=>{ca.textContent="Copy failed"});setTimeout(()=>{ca.textContent="Copy CA"},1800);return}
+ const pf=e.target.closest("[data-pf],[data-p]");if(pf){openProfile(pf.dataset.pf||pf.dataset.p);return}
+ const pl=e.target.closest("[data-pl]");if(pl){copyProfile(pl);return}
+ const ac=e.target.closest("[data-act]");if(ac){act(ac.dataset.act);return}
+ const sv=e.target.closest("[data-sv]");if(sv){if(!sv.disabled)sugAct("/svote",+sv.dataset.sv);return}
+ const sr=e.target.closest("[data-sr]");if(sr){sugAct("/sreport",+sr.dataset.sr);return}
  const sb=e.target.closest("[data-sh]");if(sb){doShare(sb.dataset.sh,sb.parentElement.dataset.k,sb);return}
  const rb=e.target.closest("[data-r]");if(rb){reportReason(+rb.dataset.r);return}
  const m=e.target.closest("[data-m]");if(m){if(m.dataset.m==="v")draft.signed=false;mode=m.dataset.m;render();return}
  const c=e.target.closest(".chip");if(c){draft[mode]=+c.dataset.i;render()}});
+const CA="3Szx3PL2eugBcgpfVu6WyPuTJGkn8D82q2Ke5y1fLoat";
+let LB=null,SG=null,fd={};
+const rankOf=s=>RK[Math.min(4,Math.floor(s/2))];
+const supportBlock=()=>`<div class="supm"><h2 style="margin:16px 0 6px">🍼 Support the project</h2><p class="sub" style="margin:0 0 8px">Loving the game? It’s fueled by $BabyStonks on Solana. Share it, meme it, or check out the token.</p><div class="sh" data-k="sup"><button data-ca="1">Copy CA</button><a href="https://babystonks.org" target="_blank" rel="noopener">Website</a><a href="https://x.com/BabyStonksCoin" target="_blank" rel="noopener">X</a></div><p class="risk">⚠️ Not financial advice. Memecoins are extremely volatile and you can lose everything. Never risk money you can’t afford to lose. DYOR.</p></div>`;
+function profileCard(st){
+ if(ST.nick)return `<div class="card"><h2>🧑‍🚀 Your profile</h2><p class="sub" style="margin:0 0 4px"><b>${esc(ST.nick)}</b> · ${rankOf(st)} · 🔥 ${st}</p><div class="sh"><button data-pf="${esc(ST.nick)}">View profile</button><button data-pl="${esc(ST.nick)}">Copy profile link</button></div></div>`;
+ const can=Object.keys(ST.picks||{}).length>0;
+ return `<div class="card"><h2>🧑‍🚀 Join the leaderboard</h2><p class="sub" style="margin:0 0 8px">${can?"Pick a public nickname (3-16 characters: letters, numbers, _ or -). You can’t change it later.":"Vote once to unlock a nickname and the leaderboard."}</p>${can?`<div class="frm"><input class="tx" data-f="nick" maxlength="16" placeholder="degen_name" value="${esc(fd.nick||"")}"><button data-act="nick">Join</button></div>`:""}</div>`}
+function lbCard(){const l=(LB&&LB.list)||[];
+ return `<div class="card"><h2>🏆 Leaderboard · alpha streak</h2>`+(l.length?l.slice(0,10).map((x,i)=>`<button class="lbrow" data-p="${esc(x.nick)}"><b>${i<3?["🥇","🥈","🥉"][i]:"#"+(i+1)}</b><span>${esc(x.nick)}${ST.nick&&String(x.nick).toLowerCase()===ST.nick.toLowerCase()?" (you)":""}</span><small>${rankOf(+x.streak)}</small><em>🔥 ${+x.streak}</em></button>`).join(""):`<p class="sub" style="margin:0">No ranked degens yet. Pick a nickname and be the first.</p>`)+`<p class="sub" style="margin:8px 0 0;font-size:11px">Updates every couple of minutes. Tap a name to open the profile.</p></div>`}
+function sgCard(){const s=SG||{list:[],every:7,min:5};
+ return `<div class="card"><h2>🌱 New habits · vote to add</h2><p class="sub" style="margin:0 0 8px">Every ${+s.every} days the top suggestion with ${+s.min}+ votes joins the game. Real degen habits only, no links.</p><div class="frm"><input class="tx" style="max-width:56px;flex:none" data-f="sge" maxlength="12" placeholder="🧩" value="${esc(fd.sge||"")}"><input class="tx" data-f="sgn" maxlength="40" placeholder="Habit name" value="${esc(fd.sgn||"")}"></div><div class="frm"><input class="tx" data-f="sgp" maxlength="100" placeholder="Epitaph (optional)" value="${esc(fd.sgp||"")}"><button data-act="suggest">Suggest</button></div>`+
+ (s.list.length?s.list.map(x=>`<div class="sg"><span class="e">${esc(x.e)}</span><div><b>${esc(x.n)}</b><i>${esc(x.p)}</i></div><button data-sv="${+x.id}" ${x.m?"disabled":""}>▲ ${+x.v}</button><button class="rp" data-sr="${+x.id}">report</button></div>`).join(""):`<p class="sub" style="margin:8px 0 0">No suggestions yet. Be the first to bury a habit.</p>`)+`</div>`}
+async function loadExtras(){try{const[a,b]=await Promise.all([fetch(API+"/leaderboard"),fetch(API+"/suggestions?uid="+encodeURIComponent(uid))]);if(a.ok)LB=await a.json();if(b.ok)SG=await b.json()}catch(e){}render()}
+async function openProfile(nick){const m=$("pmodal"),c=$("pbody");c.innerHTML='<p class="sub">Loading…</p>';m.hidden=false;
+ try{const r=await fetch(API+"/profile?nick="+encodeURIComponent(nick));if(!r.ok)throw 0;const p=await r.json();
+  c.innerHTML=`<h2>🧑‍🚀 ${esc(p.nick)}</h2><p class="sub" style="margin:0"><span class="rank">${rankOf(+p.streak)}</span></p><div class="stats4"><div><b>🔥 ${+p.streak}</b><span>streak</span></div><div><b>${+p.best}</b><span>best</span></div><div><b>${+p.acc}%</b><span>accuracy</span></div><div><b>${+p.played}</b><span>days</span></div></div><p class="sub" style="margin:10px 0 4px">Last 10 rugs</p><div class="rec">${(p.recent||[]).map(x=>x==="ok"?"✅":x==="no"?"❌":"⬜").join("")||"–"}</div><div class="sh"><button data-pl="${esc(p.nick)}">Copy profile link</button><button data-pclose="1">Close</button></div>`}
+ catch(e){c.innerHTML='<p class="sub">Profile not found.</p><div class="sh"><button data-pclose="1">Close</button></div>'}}
+function copyProfile(btn){const u=location.origin+"/?u="+encodeURIComponent(btn.dataset.pl);navigator.clipboard.writeText(u).then(()=>{btn.textContent="Copied ✓"}).catch(()=>{btn.textContent="Copy failed"});setTimeout(()=>{btn.textContent="Copy profile link"},1800)}
+async function act(a){try{
+ if(a==="nick"){await post("/nick",{nick:(fd.nick||"").trim()},true);fd.nick="";await load()}
+ if(a==="suggest"){const n=(fd.sgn||"").trim().toLowerCase();if(H.some(h=>h&&String(h[1]).toLowerCase()===n))throw new Error("That habit already exists in the game");await post("/suggest",{e:fd.sge||"",n:fd.sgn||"",p:fd.sgp||""},true);fd.sge=fd.sgn=fd.sgp="";await loadExtras()}
+ }catch(e){err=e.message||"Something went wrong";render();window.scrollTo({top:0,behavior:"smooth"})}}
+async function sugAct(path,id){try{await post(path,{id},true);await loadExtras()}catch(e){err=e.message||"Something went wrong";render();window.scrollTo({top:0,behavior:"smooth"})}}
+$("app").addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.f;if(f)fd[f]=e.target.value});
+$("pmodal").addEventListener("click",e=>{if(e.target.id==="pmodal"||e.target.id==="pClose"||e.target.closest("[data-pclose]")){$("pmodal").hidden=true;return}const pl=e.target.closest("[data-pl]");if(pl)copyProfile(pl)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pmodal").hidden=true});
 const shareRow=k=>`<div class="sh" data-k="${k}"><button data-sh="x">Share on X</button>${navigator.share?'<button data-sh="n">Share…</button>':""}<button data-sh="c">Copy text</button></div>`;
 function shareText(k){const day=+ST.day,pk=ST.picks,res=ST.results,tag=" #LastCryptoHabit 🍼 $BabyStonks";
  if(k==="vote"){const m=pk[day];if(!m)return"";return `I just burned ${H[m.v][0]} ${H[m.v][1]} and bet the crowd buries ${H[m.g][0]} ${H[m.g][1]}. Day ${day} of Last Crypto Habit 🪙 Which degen habit would you kill?`+tag}
@@ -183,8 +232,8 @@ PRESETS.forEach(t=>{const b=document.createElement("button");b.type="button";b.c
 function showErr(t){const e=$("mErr");e.textContent=t;e.hidden=!t}
 function openModal(){if(draft.v==null)return;$("mBurn").textContent=H[draft.v][0]+" "+H[draft.v][1];$("why").value=draft.why||"";$("mCnt").textContent=$("why").value.length+"/140";showErr("");$("modal").hidden=false}
 function closeModal(){$("modal").hidden=true}
-async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({uid},body))});
- if(!r.ok&&r.status!==409){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Request failed")}}
+async function post(path,body,strict){const r=await fetch(API+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({uid},body))});
+ if(!r.ok&&(r.status!==409||strict)){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Request failed")}}
 async function signStep1(why){const bs=[$("mSend"),$("mSkip")];bs.forEach(b=>b.disabled=true);
  try{await post("/vote",{v:draft.v,why:why||""});closeModal();draft={v:null,g:null,why:""};await load();window.scrollTo({top:0,behavior:"smooth"})}
  catch(e){showErr(e.message||"Vote failed")}
@@ -202,7 +251,7 @@ $("why").addEventListener("input",()=>{$("mCnt").textContent=$("why").value.leng
 $("copyCa").onclick=async()=>{const b=$("copyCa"),i=$("ca");try{await navigator.clipboard.writeText(i.value);b.textContent="Copied ✓";fly("🍼")}catch(e){i.focus();i.select();b.textContent="Select & copy"}setTimeout(()=>b.textContent="Copy CA",1800)};
 function tick(){const n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1),s=Math.floor((t-n.getTime())/1000),p=x=>String(x).padStart(2,"0");
  $("sTimer").textContent=p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60);if(s===0)setTimeout(load,3000)}
-setInterval(tick,1000);tick();render();load();
+setInterval(tick,1000);tick();render();load();{const qu=new URLSearchParams(location.search).get("u");if(qu)openProfile(qu.slice(0,16))}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
 </body>
