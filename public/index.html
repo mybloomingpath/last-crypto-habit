@@ -5,6 +5,20 @@
 <title>Last Crypto Habit</title>
 <meta name="claude:search" content="A daily crypto community game: everyone secretly votes to kill one degen trading habit (FOMO buys, 100x leverage, 3 AM memecoins…) until only one survives. Guess the verdict, build a streak, climb from Exit Liquidity to Satoshi. Neon battle royale for crypto habits, with memes and tombstones.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A daily crypto battle royale: the community kills one degen trading habit every day until one survives. Vote, predict the rug, build your streak. Free, no wallet needed.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Last Crypto Habit">
+<meta property="og:title" content="Last Crypto Habit 🪙">
+<meta property="og:description" content="One degen habit dies every day. Vote, predict the rug, build your streak. Free, no wallet needed.">
+<meta property="og:url" content="https://last-crypto-habit.mbth.workers.dev/">
+<meta property="og:image" content="https://last-crypto-habit.mbth.workers.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Last Crypto Habit 🪙">
+<meta name="twitter:description" content="One degen habit dies every day. Vote, predict the rug, build your streak.">
+<meta name="twitter:image" content="https://last-crypto-habit.mbth.workers.dev/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🪙%3C/text%3E%3C/svg%3E">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f3efff;--card:#fff;--tx:#1b1235;--mu:#6b6190;--bd:#d9ceff;--a:#6d28d9;--b:#0891b2;--c:#db2777;--ink:#fff;--ok:#059669;--bad:#dc2626;--dead:#ebe5ff;--grid:#6d28d91a}
@@ -79,6 +93,8 @@ textarea{width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px sol
 .mb button{flex:1;padding:12px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--b),var(--a),var(--c));color:var(--ink);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .mb .ghost{background:none;border:1px solid var(--bd);color:var(--tx);font-weight:600}
 .mb button:disabled{opacity:.5}
+.sh{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sh button{flex:1;min-width:90px;padding:10px 8px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--b),var(--a));color:var(--ink);font:inherit;font-size:12px;font-weight:800;text-transform:uppercase;cursor:pointer}
 .fly{position:fixed;bottom:80px;font-size:30px;pointer-events:none;animation:f 1.5s ease-out forwards;z-index:9}
 @keyframes f{to{transform:translateY(-65vh) rotate(25deg);opacity:0}}
 </style>
@@ -128,9 +144,9 @@ function render(){
    h+=`<div class="card"><h2>Daily Rug · Day ${L.day}</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>REKT. ${H[L.out][2]}</i></div>`+
     (pg?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
     L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${Math.min(100,+t.n/tot*100*3.5)}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
-    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p>`+wh+`</div>`}
+    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p>`+wh+shareRow("rug")+`</div>`}
   if(mine){
-   h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p></div>`;
+   h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p>${shareRow("vote")}</div>`;
    $("cta").hidden=true}
   else{
    const s2=mode==="g";
@@ -146,9 +162,20 @@ function render(){
  $("app").innerHTML=h;
 }
 $("app").addEventListener("click",e=>{
+ const sb=e.target.closest("[data-sh]");if(sb){doShare(sb.dataset.sh,sb.parentElement.dataset.k,sb);return}
  const rb=e.target.closest("[data-r]");if(rb){reportReason(+rb.dataset.r);return}
  const m=e.target.closest("[data-m]");if(m){if(m.dataset.m==="v")draft.signed=false;mode=m.dataset.m;render();return}
  const c=e.target.closest(".chip");if(c){draft[mode]=+c.dataset.i;render()}});
+const shareRow=k=>`<div class="sh" data-k="${k}"><button data-sh="x">Share on X</button>${navigator.share?'<button data-sh="n">Share…</button>':""}<button data-sh="c">Copy text</button></div>`;
+function shareText(k){const day=+ST.day,pk=ST.picks,res=ST.results,tag=" #LastCryptoHabit 🍼 $BabyStonks";
+ if(k==="vote"){const m=pk[day];if(!m)return"";return `I just burned ${H[m.v][0]} ${H[m.v][1]} and bet the crowd buries ${H[m.g][0]} ${H[m.g][1]}. Day ${day} of Last Crypto Habit 🪙 Which degen habit would you kill?`+tag}
+ const L=res[res.length-1];if(!L)return"";const pg=pk[L.day],by={};res.forEach(r=>by[r.day]=r);let st=0;for(let d=day-1;d>=1;d--){const p=pk[d];if(p&&by[d]&&p.g===by[d].out)st++;else break}
+ return `Day ${L.day}: ${H[L.out][0]} ${H[L.out][1]} got REKT 🪦 `+(pg?(pg.g===L.out?"I called it ✅":"I missed it ❌")+` · Alpha streak ${st} 🔥`:"What would you burn next?")+tag}
+async function doShare(a,k,btn){const t=shareText(k);if(!t)return;const u=location.origin+"/";
+ if(a==="x"){window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(u),"_blank","noopener");return}
+ if(a==="n"){try{await navigator.share({text:t,url:u})}catch(e){}return}
+ try{await navigator.clipboard.writeText(t+"\n"+u);btn.textContent="Copied ✓"}catch(e){btn.textContent="Copy failed"}
+ setTimeout(()=>{btn.textContent="Copy text"},1800)}
 async function reportReason(id){if(rep.has(id))return;try{const r=await fetch(API+"/report",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({uid,id})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Report failed")}rep.add(id);err=""}catch(e){err=e.message}render()}
 const PRESETS=["It cost me money 💸","Pure cope","Pure FOMO","Never worked once","Ruined my sleep 😴","My uncle told me to","Gave me trauma","Just for the memes"];
 PRESETS.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="pc";b.textContent=t;b.onclick=()=>{$("why").value=t;$("mCnt").textContent=t.length+"/140";showErr("")};$("mPre").appendChild(b)});
