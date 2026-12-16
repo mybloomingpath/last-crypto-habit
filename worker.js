@@ -140,7 +140,7 @@ async function vote(request, db, env) {
   if (!alive.includes(v) || (g !== -1 && !alive.includes(g))) return json({ error: "That habit is not in play" }, 400);
   const h = await ipHash(request, today); // anti-spam: max 3 votes per network per day (IP hashed, never stored raw)
   const c = await db.prepare("SELECT COUNT(*) AS n FROM votes WHERE day=? AND ip=?").bind(today, h).first();
-  if (c.n >= 3) return json({ error: "Too many votes from this network today" }, 429);
+  if (c.n >= 10) return json({ error: "Too many votes from this network today" }, 429);
   const r = await db.prepare("INSERT OR IGNORE INTO votes(day,uid,v,g,ip) VALUES(?,?,?,?,?)").bind(today, uid, v, g, h).run();
   if (!r.meta.changes) return json({ error: "You already voted today" }, 409);
   if (why) await db.prepare("INSERT OR IGNORE INTO reasons(day,uid,v,text,created) VALUES(?,?,?,?,?)").bind(today, uid, v, why, Date.now()).run();
