@@ -1,5 +1,6 @@
 const START = Date.UTC(2026, 11, 15), BASE = 40;   // game start (UTC) and number of built-in habits
 const PROMOTE_EVERY = 7, MIN_VOTES = 5;            // every 7th day the top suggestion with 5+ votes joins the game
+const LINEUP = 6, LINEUP_FROM = 4;                // from day 4 only 6 habits are up for the vote each day, the rest wait their turn
 const dayNow = () => Math.max(1, Math.floor((Date.now() - START) / 864e5) + 1);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const tie = (d, i) => ((d * 2654435761 + i * 40503) % 1000) / 1000 * 0.9;
@@ -60,6 +61,21 @@ const validUid = u => typeof u === "string" && u.length >= 8 && u.length <= 64;
 const played = async (db, uid) => !!(await db.prepare("SELECT 1 AS x FROM votes WHERE uid=? LIMIT 1").bind(uid).first());
 const habitRows = async db => (await db.prepare("SELECT id,emoji,name,epitaph,added_day FROM habits ORDER BY id").all()).results;
 const poolFor = (day, hs) => [...Array(BASE).keys()].concat(hs.filter(h => h.added_day <= day).map(h => h.id));
+// Today's lineup: the 6 living habits shown least often so far. Always gives the same answer for the same day, so nothing extra is stored.
+const mix = (d, i) => { let x = Math.imul(d * 1009 + i + 1, 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; return (x ^ (x >>> 13)) >>> 0; };
+function lineupFor(day, rs, hs) {
+  const aliveOn = d => { const dead = new Set(rs.filter(r => r.day < d).map(r => r.out)); return poolFor(d, hs).filter(i => !dead.has(i)); };
+  if (day < LINEUP_FROM) return aliveOn(day);
+  const shown = {};
+  let pick = [];
+  for (let d = LINEUP_FROM; d <= day; d++) {
+    const alive = aliveOn(d), low = Math.min(...alive.map(i => shown[i]).filter(n => n !== undefined), 99);
+    for (const i of alive) if (shown[i] === undefined) shown[i] = low === 99 ? 0 : low - 1; // a new community habit goes up for the vote right away
+    pick = alive.sort((a, b) => shown[a] - shown[b] || mix(d, a) - mix(d, b) || a - b).slice(0, LINEUP);
+    for (const i of pick) shown[i]++;
+  }
+  return pick.sort((a, b) => a - b);
+}
 async function results(db) {
   const r = await db.prepare("SELECT day,gone,top,total FROM results ORDER BY day").all();
   return r.results.map(x => ({ day: x.day, out: x.gone, top: JSON.parse(x.top), total: x.total }));
@@ -91,11 +107,14 @@ async function resolve(db, today) {
     const vs = (await db.prepare("SELECT v,COUNT(*) AS n FROM votes WHERE day=? GROUP BY v").bind(d).all()).results;
     const cnt = {}; let total = 0;
     for (const x of vs) { cnt[x.v] = x.n; total += x.n; }
-    const sc = alive.map(i => ({ i, n: cnt[i] || 0, s: (cnt[i] || 0) + tie(d, i) })).sort((a, b) => b.s - a.s);
+    const lineup = lineupFor(d, rows, hs);
+    const running = alive.filter(i => lineup.includes(i) || cnt[i]); // votes cast before the lineup rule was deployed still count
+    const sc = running.map(i => ({ i, n: cnt[i] || 0, s: (cnt[i] || 0) + tie(d, i) })).sort((a, b) => b.s - a.s);
     const ins = await db.prepare("INSERT OR IGNORE INTO results(day,gone,top,total) VALUES(?,?,?,?)")
       .bind(d, sc[0].i, JSON.stringify(sc.slice(0, 5).map(x => ({ i: x.i, n: x.n }))), total).run();
     const row = await db.prepare("SELECT gone FROM results WHERE day=?").bind(d).first();
     dead.add(row.gone);
+    rows.push({ day: d, out: row.gone });
     if (ins.meta.changes && d % PROMOTE_EVERY === 0 && alive.length > 3) await promote(db, d + 1);
   }
 }
@@ -118,7 +137,7 @@ async function state(request, db) {
   let reasons = [];
   if (L) reasons = (await db.prepare("SELECT id,text FROM reasons WHERE day=? AND v=? AND hidden=0 ORDER BY RANDOM() LIMIT 6").bind(L.day, L.out).all()).results;
   const hs = await habitRows(db);
-  return json({ day: today, results: rs, picks, votesToday: vt.n, reasons, nick, habits: hs.map(h => ({ id: h.id, e: h.emoji, n: h.name, p: h.epitaph, a: h.added_day })) });
+  return json({ day: today, results: rs, lineup: lineupFor(today, rs, hs), picks, votesToday: vt.n, reasons, nick, habits: hs.map(h => ({ id: h.id, e: h.emoji, n: h.name, p: h.epitaph, a: h.added_day })) });
 }
 
 // Tx 1/2: vote (+ optional reason). The prediction is signed later via /api/predict.
@@ -134,11 +153,10 @@ async function vote(request, db, env) {
   }
   const today = dayNow();
   await resolve(db, today);
-  const dead = new Set((await results(db)).map(r => r.out));
-  const alive = poolFor(today, await habitRows(db)).filter(i => !dead.has(i));
-  if (alive.length < 2) return json({ error: "Game over" }, 400);
-  if (!alive.includes(v) || (g !== -1 && !alive.includes(g))) return json({ error: "That habit is not in play" }, 400);
-  const h = await ipHash(request, today); // anti-spam: max 3 votes per network per day (IP hashed, never stored raw)
+  const lineup = lineupFor(today, await results(db), await habitRows(db));
+  if (lineup.length < 2) return json({ error: "Game over" }, 400);
+  if (!lineup.includes(v) || (g !== -1 && !lineup.includes(g))) return json({ error: "That habit is not up for the vote today. Refresh the page." }, 400);
+  const h = await ipHash(request, today); // anti-spam: max 10 votes per network per day (IP hashed, never stored raw)
   const c = await db.prepare("SELECT COUNT(*) AS n FROM votes WHERE day=? AND ip=?").bind(today, h).first();
   if (c.n >= 10) return json({ error: "Too many votes from this network today" }, 429);
   const r = await db.prepare("INSERT OR IGNORE INTO votes(day,uid,v,g,ip) VALUES(?,?,?,?,?)").bind(today, uid, v, g, h).run();
@@ -154,8 +172,7 @@ async function predict(request, db) {
   if (!validUid(uid) || !Number.isInteger(g) || g < 0) return json({ error: "Bad prediction" }, 400);
   const today = dayNow();
   await resolve(db, today);
-  const dead = new Set((await results(db)).map(r => r.out));
-  if (!poolFor(today, await habitRows(db)).filter(i => !dead.has(i)).includes(g)) return json({ error: "That habit is not in play" }, 400);
+  if (!lineupFor(today, await results(db), await habitRows(db)).includes(g)) return json({ error: "That habit is not up for the vote today. Refresh the page." }, 400);
   const row = await db.prepare("SELECT g FROM votes WHERE day=? AND uid=?").bind(today, uid).first();
   if (!row) return json({ error: "Sign your vote first" }, 404);
   if (row.g !== -1) return json({ error: "Prediction already locked" }, 409);
