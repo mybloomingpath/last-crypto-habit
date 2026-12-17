@@ -160,7 +160,7 @@ function render(){
    h+=`<div class="card"><h2>Daily Rug · Day ${L.day}</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>REKT. ${H[L.out][2]}</i></div>`+
     (pg&&pg.g>=0?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
     L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${+t.n/(+L.top[0].n||1)*100}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
-    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.</p>`+wh+shareRow("rug")+supportBlock()+`</div>`}
+    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.${L.top[1]&&L.top[1].n===L.top[0].n?" It was a tie, so the rug picked the loser.":""}
   if(mine&&mine.g>=0){
    h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p>${shareRow("vote")}</div>`;
    $("cta").hidden=true}
