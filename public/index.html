@@ -10,14 +10,14 @@
 <meta property="og:site_name" content="Last Crypto Habit">
 <meta property="og:title" content="Last Crypto Habit 🪙">
 <meta property="og:description" content="One degen habit dies every day. Vote, predict the rug, build your streak. Free, no wallet needed.">
-<meta property="og:url" content="https://last-crypto-habit.mybloomingpath.workers.dev/">
-<meta property="og:image" content="https://last-crypto-habit.mybloomingpath.workers.dev/og.png">
+<meta property="og:url" content="https://last-crypto-habit.mbth.workers.dev/">
+<meta property="og:image" content="https://last-crypto-habit.mbth.workers.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Last Crypto Habit 🪙">
 <meta name="twitter:description" content="One degen habit dies every day. Vote, predict the rug, build your streak.">
-<meta name="twitter:image" content="https://last-crypto-habit.mybloomingpath.workers.dev/og.png">
+<meta name="twitter:image" content="https://last-crypto-habit.mbth.workers.dev/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🪙%3C/text%3E%3C/svg%3E">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -146,6 +146,8 @@ const poolIds=d=>{const a=[];for(let i=0;i<40;i++)a.push(i);(ST.habits||[]).forE
 function render(){
  if(!ST){$("app").innerHTML=`<div class="card"><p class="sub" style="margin:0">${err||"Loading the degens…"}</p></div>`;return}
  const day=+ST.day,pk=ST.picks,res=ST.results,dead=new Set(res.map(r=>+r.out)),alive=poolIds(day).filter(i=>!dead.has(i));
+ const lineup=(ST.lineup||alive).filter(i=>H[i]&&!dead.has(i)),short=lineup.length<alive.length;
+ if(!lineup.includes(draft.v))draft.v=null;if(!lineup.includes(draft.g))draft.g=null;
  $("sDay").textContent=day;$("sLeft").textContent=alive.length;
  const by={};res.forEach(r=>by[r.day]=r);
  let st=0;for(let d=day-1;d>=1;d--){const p=pk[d];if(p&&by[d]&&p.g===by[d].out)st++;else break}
@@ -160,7 +162,7 @@ function render(){
    h+=`<div class="card"><h2>Daily Rug · Day ${L.day}</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>REKT. ${H[L.out][2]}</i></div>`+
     (pg&&pg.g>=0?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
     L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${+t.n/(+L.top[0].n||1)*100}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
-    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.${L.top[1]&&L.top[1].n===L.top[0].n?" It was a tie, so the rug picked the loser.":""}
+    `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.${L.top[1]&&L.top[1].n===L.top[0].n?" It was a tie, so the rug picked the loser.":""}</p>`+wh+shareRow("rug")+supportBlock()+`</div>`}
   if(mine&&mine.g>=0){
    h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p>${shareRow("vote")}</div>`;
    $("cta").hidden=true}
@@ -168,8 +170,8 @@ function render(){
    const pend=mine&&mine.g===-1,s2=!!pend;mode=s2?"g":"v";const vSel=s2?mine.v:draft.v;
    h+=`<div class="card"><h2>Day ${day}: who gets rekt?</h2><div class="seg"><button data-m="v" disabled class="${!s2?"on":""}">① My vote${s2?" ✓":""}</button><button data-m="g" disabled class="${s2?"on":""}">② Predict the rug${s2&&draft.g!=null?" ✓":""}</button></div>`+
    (s2?`<div class="res ok">✅ Tx 1/2 signed: your vote to burn ${H[mine.v][0]} ${H[mine.v][1]} is saved. Now predict which habit the MAJORITY will pick today.</div>`:"")+
-   `<p class="sub">${s2?"Step 2/2 · Predict the rug: which habit will get the most votes today? Right guess = streak + rank.":"Step 1/2 · Your vote: which habit would YOU burn? It’s saved as soon as you sign."}</p>
-   <div class="grid">${alive.map(i=>chip(i,(vSel===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div></div>`;
+   `<p class="sub">${s2?"Step 2/2 · Predict the rug: which habit will get the most votes today? Right guess = streak + rank.":"Step 1/2 · Your vote: which habit would YOU burn? It’s saved as soon as you sign."}${short?` Only these ${lineup.length} are on the line today. The other ${alive.length-lineup.length} are safe until their turn.`:""}</p>
+   <div class="grid">${lineup.map(i=>chip(i,(vSel===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div></div>`;
    $("cta").hidden=false;
    $("lock").textContent=s2?"Sign tx 2/2 · Predict the rug":"Sign tx 1/2 · My vote";
    $("lock").disabled=s2?draft.g==null:draft.v==null}
@@ -198,7 +200,7 @@ function profileCard(st){
  const can=Object.keys(ST.picks||{}).length>0;
  return `<div class="card"><h2>🧑‍🚀 Join the leaderboard</h2><p class="sub" style="margin:0 0 8px">${can?"Pick a public nickname (3-16 characters: letters, numbers, _ or -). You can’t change it later.":"Vote once to unlock a nickname and the leaderboard."}</p>${can?`<div class="frm"><input class="tx" data-f="nick" maxlength="16" placeholder="degen_name" value="${esc(fd.nick||"")}"><button data-act="nick">Join</button></div>`:""}</div>`}
 function lbCard(){const l=(LB&&LB.list)||[];
- return `<div class="card"><h2>🏆 Leaderboard · alpha streak</h2>`+(l.length?l.slice(0,10).map((x,i)=>`<button class="lbrow" data-p="${esc(x.nick)}"><b>${i<3?["🥇","🥈","🥉"][i]:"#"+(i+1)}</b><span>${esc(x.nick)}${ST.nick&&String(x.nick).toLowerCase()===ST.nick.toLowerCase()?" (you)":""}</span><small>${rankOf(+x.streak)}</small><em>🔥 ${+x.streak}</em></button>`).join(""):`<p class="sub" style="margin:0">No ranked degens yet. Pick a nickname and be the first.</p>`)+`<p class="sub" style="margin:8px 0 0;font-size:11px">Updates every couple of minutes. Tap a name to open the profile.</p></div>`}
+ return `<div class="card"><h2>🏆 Leaderboard · alpha streak</h2>`+(l.length?l.slice(0,10).map((x,i)=>`<button class="lbrow" data-p="${esc(x.nick)}"><b>${i<3&&+x.streak>0?["🥇","🥈","🥉"][i]:"#"+(i+1)}</b><span>${esc(x.nick)}${ST.nick&&String(x.nick).toLowerCase()===ST.nick.toLowerCase()?" (you)":""}</span><small>${rankOf(+x.streak)}</small><em>🔥 ${+x.streak}</em></button>`).join(""):`<p class="sub" style="margin:0">No ranked degens yet. Pick a nickname and be the first.</p>`)+`<p class="sub" style="margin:8px 0 0;font-size:11px">Updates every couple of minutes. Tap a name to open the profile.</p></div>`}
 function sgCard(){const s=SG||{list:[],every:7,min:5};
  return `<div class="card"><h2>🌱 New habits · vote to add</h2><p class="sub" style="margin:0 0 8px">Every ${+s.every} days the top suggestion with ${+s.min}+ votes joins the game. Real degen habits only, no links.</p><div class="frm"><input class="tx" style="max-width:56px;flex:none" data-f="sge" maxlength="12" placeholder="🧩" value="${esc(fd.sge||"")}"><input class="tx" data-f="sgn" maxlength="40" placeholder="Habit name" value="${esc(fd.sgn||"")}"></div><div class="frm"><input class="tx" data-f="sgp" maxlength="100" placeholder="Epitaph (optional)" value="${esc(fd.sgp||"")}"><button data-act="suggest">Suggest</button></div>`+
  (s.list.length?s.list.map(x=>`<div class="sg"><span class="e">${esc(x.e)}</span><div><b>${esc(x.n)}</b><i>${esc(x.p)}</i></div><button data-sv="${+x.id}" ${x.m?"disabled":""}>▲ ${+x.v}</button><button class="rp" data-sr="${+x.id}">report</button></div>`).join(""):`<p class="sub" style="margin:8px 0 0">No suggestions yet. Be the first to bury a habit.</p>`)+`</div>`}
@@ -253,9 +255,6 @@ function tick(){const n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth()
  $("sTimer").textContent=p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60);if(s===0)setTimeout(load,3000)}
 setInterval(tick,1000);tick();render();load();{const qu=new URLSearchParams(location.search).get("u");if(qu)openProfile(qu.slice(0,16))}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
-</script>
-</body>
-</html>
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7882ecd2f18a4f638ec613ce9ecb1138"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
