@@ -109,6 +109,7 @@ input.tx{flex:1;min-width:0;padding:9px;border-radius:10px;border:1px solid var(
 .sh a{flex:1;min-width:90px;padding:10px 8px;border-radius:10px;background:linear-gradient(90deg,var(--b),var(--a));color:var(--ink);font-size:12px;font-weight:800;text-transform:uppercase;text-decoration:none;text-align:center}
 .stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.stats4 div{background:var(--dead);border-radius:10px;padding:8px 4px;text-align:center}.stats4 b{display:block;font-size:16px;color:var(--b)}.stats4 span{font-size:10px;color:var(--mu);text-transform:uppercase}
 .rec{font-size:20px;letter-spacing:2px}
+.how summary{cursor:pointer;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}.how ol{margin:10px 0;padding-left:24px;font-size:14px}.how li{margin:6px 0}.how p{margin:8px 0 0;font-size:13px;color:var(--mu)}.how p b{color:var(--tx)}
 .fly{position:fixed;bottom:80px;font-size:30px;pointer-events:none;animation:f 1.5s ease-out forwards;z-index:9}
 @keyframes f{to{transform:translateY(-65vh) rotate(25deg);opacity:0}}
 </style>
@@ -117,17 +118,17 @@ input.tx{flex:1;min-width:0;padding:9px;border-radius:10px;border:1px solid var(
 <div class="tk"><div>🔥 COPE INDEX: 87 ▲ &nbsp;•&nbsp; ⛽ GAS: 0.0001 gwei (lie) &nbsp;•&nbsp; 💀 LIQUIDATIONS TODAY: yes &nbsp;•&nbsp; 🧑‍💼 “my uncle has insider info” &nbsp;•&nbsp; 📢 NOT FINANCIAL ADVICE &nbsp;•&nbsp; 🐋 whales sleep, you don’t &nbsp;•&nbsp; WAGMI* (*no) &nbsp;•&nbsp; 🍼 $BABYSTONKS: baby steps, big stonks</div></div>
 <main>
 <h1 style="text-align:center;white-space:nowrap;font-size:min(7.2vw,46px);margin-bottom:8px">LAST CRYPTO HABIT <span style="color:#000">🪙</span></h1>
-<p class="sub" style="text-align:center">Every day the community kills one degen habit. One survives. DYOR.</p>
+<p class="sub" style="text-align:center">Crypto’s worst habits, one vote a day. Most votes = eliminated. The last one left wins.</p>
 <div class="stats">
 <div class="stat"><b id="sDay">–</b><span>day</span></div>
-<div class="stat"><b id="sLeft">–</b><span>survivors</span></div>
-<div class="stat"><b id="sTimer">--:--:--</b><span>until rug</span></div>
+<div class="stat"><b id="sLeft">–</b><span>habits left</span></div>
+<div class="stat"><b id="sTimer">--:--:--</b><span>next result</span></div>
 </div>
 <div id="app"></div>
 <div class="card sup"><span class="bb">🍼</span><h2>Support the project: $BabyStonks</h2><p class="sub" style="margin:0">This game is fueled by $BabyStonks on Solana. Hold it, meme it, or just tell a friend. Every bit helps us ship more habits to bury.</p><input id="ca" readonly value="3Szx3PL2eugBcgpfVu6WyPuTJGkn8D82q2Ke5y1fLoat" aria-label="Contract address"><div class="btns"><button id="copyCa">Copy CA</button><a href="https://babystonks.org" target="_blank" rel="noopener">Website</a><a href="https://x.com/BabyStonksCoin" target="_blank" rel="noopener">X / Twitter</a></div><p class="sub" style="margin:10px 0 0;font-size:11px">Not financial advice. Memecoins are extremely volatile, you can lose everything. DYOR.</p></div>
 </main>
-<div class="cta" id="cta" hidden><button id="lock" disabled>Sign the tx (nfa)</button></div>
-<div class="ov" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT"><button class="x" id="mClose" aria-label="Close">×</button><h2 id="mT">💬 Why do you burn <span id="mBurn"></span>?</h2><p class="sub">Optional. Pick a reason, write your own, or skip. Next you’ll predict what the majority picks.</p><div class="pre" id="mPre"></div><textarea id="why" maxlength="140" rows="2" placeholder="Or write your own (no links)"></textarea><div class="cnt" id="mCnt">0/140</div><p class="res no" id="mErr" hidden></p><div class="mb"><button class="ghost" id="mSkip">Skip reason</button><button id="mSend">Sign tx 1/2</button></div></div></div>
+<div class="cta" id="cta" hidden><button id="lock" disabled>Vote</button></div>
+<div class="ov" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT"><button class="x" id="mClose" aria-label="Close">×</button><h2 id="mT">💬 Why eliminate <span id="mBurn"></span>?</h2><p class="sub">Optional. Pick a reason, write your own, or vote without one.</p><div class="pre" id="mPre"></div><textarea id="why" maxlength="140" rows="2" placeholder="Or write your own (no links)"></textarea><div class="cnt" id="mCnt">0/140</div><p class="res no" id="mErr" hidden></p><div class="mb"><button class="ghost" id="mSkip">Vote without a reason</button><button id="mSend">Vote</button></div></div></div>
 <div class="ov" id="pmodal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" id="pClose" aria-label="Close">×</button><div id="pbody"></div></div></div>
 <script>
 const H=[["📈","Buying the top","Bought the top. Sold the bottom. Classic."],["🔄","Refreshing price every 5 min","Died hitting F5."],["💎","Holding to zero","Held even when there was nothing left to hold."],["🐸","3 AM memecoins","Rug pulls don’t check the time."],["🔑","Seed phrase in Notes","Hackers say thanks for the contribution."],["🚀","“Few more days to the Moon”","The Moon was closed for maintenance."],["📏","Drawing lines on charts","The lines were beautiful. The gains weren’t."],["🐦","Trusting crypto influencers","They already sold."],["⚡","100x leverage","Lived fast. Liquidated faster."],["🛑","No stop-loss","Stop-loss was on the roadmap."],["🎰","Airdrop farming","Spent $500 in gas for $12."],["🧻","Paper hands","Sold an hour before +300%."],["🤝","Trusting “the admin” on Telegram","Real admins never DM first. That wasn’t one."],["🌙","Trading at night","Sleep is for the liquidated."],["🔥","FOMO buying","Entered on a green candle. Exited on a red one."],["😱","Panic-selling the bottom","Sold the bottom. Less crowded there."],["🖼️","Buying ape JPEGs","The ape isn’t looking at you anymore."],["🏦","Leaving coins on exchange","Not your keys. Not your funeral."],["📄","Reading the whitepaper","Nobody finished it. Ever."],["💬","Living in Discord","Waiting for “soon” since 2021."],["🤑","“If I’d bought in 2015…”","Already a millionaire in a parallel universe."],["🤖","Trusting AI price predictions","The bot held to zero too."],["🧾","Not paying taxes","The tax office sends its regards."],["🎲","One last memecoin","“Last one” was said fifty times."],["🪙","Buying coins at $0.00001","“It only needs 100x to match Doge.”"],["🍜","Instant noodles for alts","Now it’s not poverty, it’s a strategy."],["📺","Crypto streams 24/7","Watched the chart. The chart watched back."],["🧊","Cold wallet in a drawer","The drawer vanished during the move."],["🤡","Saying “I knew it”","Knew it. Bought nothing. Told no one."],["💸","Not checking the address","Sent to nowhere. Very decentralized."],["🔔","Price alerts for everything","The phone rang. Nobody answered."],["🏆","Flexing PnL screenshots","The screenshot lasted five minutes."],["☕","Last USDT on coffee","Coffee cost more than the coin."],["📅","“Altseason is tomorrow”","Tomorrow never came."],["🧮","Counting in sats","So many zeros. So little hope."],["🐳","Tracking whale wallets","The whale noticed you back."],["🛒","Weekly DCA","Too boring. Too smart."],["🪫","20% APY staking","APY was 20%. The coin was −90%."],["📢","Shilling to friends","Friends no longer reply."],["🧘","Staying calm in the red","Calm is also a form of liquidation."]];
@@ -151,31 +152,33 @@ function render(){
  $("sDay").textContent=day;$("sLeft").textContent=alive.length;
  const by={};res.forEach(r=>by[r.day]=r);
  let st=0;for(let d=day-1;d>=1;d--){const p=pk[d];if(p&&by[d]&&p.g===by[d].out)st++;else break}
- let h=err?`<div class="res no">${err}</div>`:"";
- h+=`<div class="card"><h2>🔥 Alpha streak: ${st} · <span class="rank">${RK[Math.min(4,Math.floor(st/2))]}</span></h2><p class="sub" style="margin:0">Every 2 correct guesses = new rank. Max rank: Satoshi.</p></div>`;
+ const isNew=!Object.keys(pk).length;
+ let h=(err?`<div class="res no">${err}</div>`:"")+howCard(howOpen===null?isNew:howOpen),resCard="",voteCard="";
+ const streakCard=`<div class="card"><h2>🔥 Alpha streak: ${st} · <span class="rank">${RK[Math.min(4,Math.floor(st/2))]}</span></h2><p class="sub" style="margin:0">Your streak = correct predictions in a row. Every 2 = new rank, up to Satoshi.</p></div>`;
  if(alive.length===1){const w=alive[0];
   h+=`<div class="card win"><span class="e">${H[w][0]}</span><h2>Last habit standing: ${H[w][1]}</h2><p class="sub">It outlived everyone. Congrats, it’s now your only strategy.</p></div>`;
   $("cta").hidden=true}
  else{
   const mine=pk[day];
   if(res.length){const L=res[res.length-1],pg=pk[L.day],ok=pg&&pg.g>=0&&pg.g===L.out,tot=+L.total||1;const wh=(ST.reasons||[]).length?"<h2 style=\"margin:14px 0 6px\">💬 Why degens burned it</h2>"+ST.reasons.map(x=>`<div class="why"><span>“${esc(x.text)}”</span><button data-r="${+x.id}">${rep.has(+x.id)?"reported ✓":"report"}</button></div>`).join(""):"";
-   h+=`<div class="card"><h2>Daily Rug · Day ${L.day}</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>REKT. ${H[L.out][2]}</i></div>`+
+   resCard=`<div class="card"><h2>Daily Rug · Day ${L.day} result</h2><div class="tomb"><span class="sk">🪦</span><b>${H[L.out][0]} ${H[L.out][1]}</b><i>Eliminated. ${H[L.out][2]}</i></div>`+
     (pg&&pg.g>=0?`<div class="res ${ok?"ok":"no"}">${ok?"You called it! ✅ "+OK[L.day%OK.length]:"You bet on “"+H[pg.g][1]+"” ❌ "+NO[L.day%NO.length]}</div>`:"")+
     L.top.map(t=>`<div class="row"><span class="e">${H[t.i][0]}</span><div class="bar"><i style="width:${+t.n/(+L.top[0].n||1)*100}%"></i></div><small>${(+t.n/tot*100).toFixed(1)}%</small></div>`).join("")+
     `<p class="sub" style="margin:8px 0 0">${+L.total} votes cast that day.${L.top[1]&&L.top[1].n===L.top[0].n?" It was a tie, so the rug picked the loser.":""}</p>`+wh+shareRow("rug")+supportBlock()+`</div>`}
   if(mine&&mine.g>=0){
-   h+=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p>${shareRow("vote")}</div>`;
+   voteCard=`<div class="card"><h2>Your bags today</h2><div class="pick"><span>My vote</span><b>${H[mine.v][0]} ${H[mine.v][1]}</b></div><div class="pick"><span>My prediction</span><b>${H[mine.g][0]} ${H[mine.g][1]}</b></div><p class="sub" style="margin:8px 0 0">${+ST.votesToday} degens voted so far. Results drop at 00:00 UTC. Don’t sell your house before the rug.</p>${shareRow("vote")}</div>`;
    $("cta").hidden=true}
   else{
    const pend=mine&&mine.g===-1,s2=!!pend;mode=s2?"g":"v";const vSel=s2?mine.v:draft.v;
-   h+=`<div class="card"><h2>Day ${day}: who gets rekt?</h2><div class="seg"><button data-m="v" disabled class="${!s2?"on":""}">① My vote${s2?" ✓":""}</button><button data-m="g" disabled class="${s2?"on":""}">② Predict the rug${s2&&draft.g!=null?" ✓":""}</button></div>`+
-   (s2?`<div class="res ok">✅ Tx 1/2 signed: your vote to burn ${H[mine.v][0]} ${H[mine.v][1]} is saved. Now predict which habit the MAJORITY will pick today.</div>`:"")+
-   `<p class="sub">${s2?"Step 2/2 · Predict the rug: which habit will get the most votes today? Right guess = streak + rank.":"Step 1/2 · Your vote: which habit would YOU burn? It’s saved as soon as you sign."}${short?` Only these ${lineup.length} are on the line today. The other ${alive.length-lineup.length} are safe until their turn.`:""}</p>
+   voteCard=`<div class="card"><h2>Day ${day}: ${s2?"predict the crowd":"which habit should go?"}</h2><div class="seg"><button data-m="v" disabled class="${!s2?"on":""}">① Vote${s2?" ✓":""}</button><button data-m="g" disabled class="${s2?"on":""}">② Predict the rug</button></div>`+
+   (s2?`<div class="res ok">✅ Vote counted: ${H[mine.v][0]} ${H[mine.v][1]}. One more tap: what will everyone else pick?</div>`:"")+
+   `<p class="sub">${s2?"Which habit do you think will get the MOST votes today? This doesn’t change the result. It’s your guess: get it right and your streak grows.":"Which habit do YOU want gone? The one with the most votes is eliminated at 00:00 UTC."}${short&&!s2?` Only these ${lineup.length} are on the line today. The other ${alive.length-lineup.length} are safe until their turn.`:""}</p>
    <div class="grid">${lineup.map(i=>chip(i,(vSel===i?"v ":"")+(draft.g===i?"g":""))).join("")}</div></div>`;
    $("cta").hidden=false;
-   $("lock").textContent=s2?"Sign tx 2/2 · Predict the rug":"Sign tx 1/2 · My vote";
+   $("lock").textContent=s2?"Lock my prediction":"Vote";
    $("lock").disabled=s2?draft.g==null:draft.v==null}
  }
+ h+=isNew||pk[day]?voteCard+resCard+streakCard:streakCard+resCard+voteCard;
  h+=profileCard(st)+lbCard()+sgCard();
  h+=`<div class="card"><h2>🧱 Wall of Rekt (${res.length})</h2><div class="yard">${res.length?res.slice().reverse().map(r=>`<div><b>${H[r.out][0]} ${H[r.out][1]}</b> · day ${+r.day}<br>${H[r.out][2]}</div>`).join(""):"<div>Empty for now. Everyone is still alive and degenerating.</div>"}</div></div>`;
  $("app").innerHTML=h;
@@ -218,6 +221,8 @@ async function sugAct(path,id){try{await post(path,{id},true);await loadExtras()
 $("app").addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.f;if(f)fd[f]=e.target.value});
 $("pmodal").addEventListener("click",e=>{if(e.target.id==="pmodal"||e.target.id==="pClose"||e.target.closest("[data-pclose]")){$("pmodal").hidden=true;return}const pl=e.target.closest("[data-pl]");if(pl)copyProfile(pl)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pmodal").hidden=true});
+let howOpen=null;$("app").addEventListener("click",e=>{const s=e.target.closest(".how summary");if(s)howOpen=!s.parentElement.open});
+const howCard=open=>`<details class="card how"${open?" open":""}><summary>❓ How it works</summary><ol><li><b>Vote</b> for the crypto habit you want gone.</li><li><b>Predict</b> which habit will get the most votes from everyone.</li><li>Every day at 00:00 UTC the habit with the most votes is <b>eliminated</b>. The last one left wins.</li></ol><p><b>Why two picks?</b> Your vote decides who goes. Your prediction is the game: guess right to build a streak and climb the leaderboard.</p><p>Free. No wallet, no sign-up.</p></details>`;
 const shareRow=k=>`<div class="sh" data-k="${k}"><button data-sh="x">Share on X</button>${navigator.share?'<button data-sh="n">Share…</button>':""}<button data-sh="c">Copy text</button></div>`;
 function shareText(k){const day=+ST.day,pk=ST.picks,res=ST.results,tag=" #LastCryptoHabit 🍼 $BabyStonks";
  if(k==="vote"){const m=pk[day];if(!m)return"";return `I just burned ${H[m.v][0]} ${H[m.v][1]} and bet the crowd buries ${H[m.g][0]} ${H[m.g][1]}. Day ${day} of Last Crypto Habit 🪙 Which degen habit would you kill?`+tag}
